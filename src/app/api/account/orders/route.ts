@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
-import { readDb } from "@/lib/server/db";
+import { listOrders } from "@/lib/server/db";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +11,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = await readDb();
-  const orders = db.orders
-    .filter((o) => o.userId === user.id)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const orders = await listOrders(user.id);
 
   return NextResponse.json({ orders });
 }

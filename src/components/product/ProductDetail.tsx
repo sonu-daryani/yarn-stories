@@ -34,21 +34,21 @@ export function ProductDetail({
     );
 
   return (
-    <div className="bg-brand-surface py-8 sm:py-12">
+    <div className="bg-brand-surface py-5 sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center gap-1.5 text-xs text-brand-muted">
+        <nav className="flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-brand-muted [&>svg]:shrink-0">
           <Link href="/" className="hover:text-brand-primary">
             Home
           </Link>
           <ChevronRight className="h-3 w-3" />
           <span className="capitalize">{product.category}</span>
           <ChevronRight className="h-3 w-3" />
-          <span className="line-clamp-1 text-brand-ink dark:text-slate-100">
+          <span className="min-w-0 truncate text-brand-ink dark:text-slate-100">
             {product.name}
           </span>
         </nav>
 
-        <div className="mt-6 grid gap-8 rounded-2xl bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2 lg:gap-12 dark:bg-[#231815]">
+        <div className="mt-4 grid grid-cols-1 gap-6 rounded-2xl bg-white p-3 shadow-sm sm:mt-6 sm:p-6 md:grid-cols-2 lg:gap-12 dark:bg-[#231815] [&>*]:min-w-0">
           <ImageGallery
             images={images}
             alt={product.name}
@@ -110,7 +110,7 @@ export function ProductDetail({
               </motion.p>
             )}
 
-            <motion.div variants={fadeInUp} className="mt-8 flex items-center gap-3">
+            <motion.div variants={fadeInUp} className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
               <div className="flex items-center rounded-lg border border-slate-200 dark:border-[#4d372f]">
                 <button
                   type="button"
@@ -147,7 +147,7 @@ export function ProductDetail({
                 onClick={() => add(quantity)}
                 disabled={adding}
                 whileTap={{ scale: 0.98 }}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold uppercase transition-colors disabled:opacity-60 ${
+                className={`order-last flex h-12 basis-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap uppercase transition-colors disabled:opacity-60 xl:order-none xl:flex-1 xl:basis-0 ${
                   added
                     ? "bg-brand-ink text-white"
                     : "bg-brand-primary text-white hover:bg-brand-primary-dark"
@@ -167,7 +167,7 @@ export function ProductDetail({
                     ) : added ? (
                       <Check className="h-4 w-4" />
                     ) : (
-                      <ShoppingCart className="h-4 w-4" />
+                      <ShoppingCart className="h-4 w-4 shrink-0" />
                     )}
                     {adding ? "Adding…" : added ? "Added to cart" : "Add to Cart"}
                   </motion.span>
@@ -177,7 +177,7 @@ export function ProductDetail({
               <button
                 type="button"
                 onClick={() => setLiked((v) => !v)}
-                className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-red-200 dark:border-[#4d372f] dark:hover:border-red-900/50"
+                className="ml-auto flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 transition-colors xl:ml-0 hover:border-red-200 dark:border-[#4d372f] dark:hover:border-red-900/50"
                 aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
               >
                 <motion.span

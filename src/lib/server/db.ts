@@ -1,11 +1,5 @@
-import { promises as fs } from "fs";
-import path from "path";
 import crypto from "crypto";
-
-/**
- * Lightweight JSON-file store used as a stand-in for a real database.
- * Suitable for local development; production would swap in Postgres/Prisma etc.
- */
+import { Pool } from "pg";
 
 export type StoredUser = {
   id: string;
@@ -13,7 +7,7 @@ export type StoredUser = {
   email: string;
   passwordHash: string;
   /** Increased on logout to void earlier session cookies. */
-  sessionVersion?: number;
+  sessionVersion: number;
   createdAt: string;
 };
 
@@ -25,13 +19,9 @@ export type StoredOrder = {
   status: "Delivered" | "Shipped" | "Processing" | "Cancelled";
   total: number;
   items: number;
-  cjOrderId?: string;
 };
 
-export type WishlistEntry = {
-  productId: string;
-  addedAt: string;
-};
+export type WishlistEntry = { productId: string; addedAt: string };
 
 export type StoredAddress = {
   id: string;
@@ -45,121 +35,187 @@ export type StoredAddress = {
   isDefault: boolean;
 };
 
-export type UserStats = {
-  totalOrders: number;
-  wishlistCount: number;
-  rewardPoints: number;
-};
+// ---------------------------------------------------------------------------
+// Connection. DATABASE_URL is the pooled Neon connection string. DB_SCHEMA lets a
+// local test run use its own schema; tables are always written as "schema".table
+// because the pooled connection does not accept a per-session search_path.
+// ---------------------------------------------------------------------------
+const schema = process.env.DB_SCHEMA ?? "public";
+if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw new Error("DB_SCHEMA must be lowercase letters, digits and underscores");
+const S = `"${schema}"`;
 
-export type DbShape = {
-  users: StoredUser[];
-  orders: StoredOrder[];
-  wishlists: Record<string, WishlistEntry[]>;
-  addresses: StoredAddress[];
-};
+const globalForPg = globalThis as unknown as { pgPool?: Pool; pgReady?: Promise<void> };
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const DB_PATH = path.join(DATA_DIR, "db.json");
-
-/** Cache reads for the lifetime of the server process. */
-let cache: DbShape | null = null;
-let writeQueue: Promise<void> = Promise.resolve();
-
-function emptyDb(): DbShape {
-  return { users: [], orders: [], wishlists: {}, addresses: [] };
+function pool(): Pool {
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
+  globalForPg.pgPool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
+  return globalForPg.pgPool;
 }
 
-async function ensureFile(): Promise<void> {
-  try {
-    await fs.access(DB_PATH);
-  } catch {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await fs.writeFile(DB_PATH, JSON.stringify(emptyDb(), null, 2), "utf8");
-  }
-}
-
-export async function readDb(): Promise<DbShape> {
-  if (cache) return cache;
-  await ensureFile();
-  const raw = await fs.readFile(DB_PATH, "utf8");
-  try {
-    const parsed = JSON.parse(raw) as Partial<DbShape>;
-    cache = {
-      users: parsed.users ?? [],
-      orders: parsed.orders ?? [],
-      wishlists: parsed.wishlists ?? {},
-      addresses: parsed.addresses ?? [],
-    };
-  } catch {
-    cache = emptyDb();
-  }
-  return cache;
-}
-
-/** Seed sample orders/wishlist for a brand-new user so the UI isn't empty. */
-export async function seedUserDemoData(userId: string): Promise<void> {
-  const db = await readDb();
-  if (db.orders.some((o) => o.userId === userId)) return;
-
-  const now = Date.now();
-  const day = 24 * 60 * 60 * 1000;
-  const demo: StoredOrder[] = [
-    {
-      id: generateId(),
-      userId,
-      orderNumber: `ZC-${10000 + Math.floor(Math.random() * 9000)}`,
-      date: new Date(now - 7 * day).toISOString(),
-      status: "Delivered",
-      total: 189.98,
-      items: 2,
-    },
-    {
-      id: generateId(),
-      userId,
-      orderNumber: `ZC-${10000 + Math.floor(Math.random() * 9000)}`,
-      date: new Date(now - 23 * day).toISOString(),
-      status: "Shipped",
-      total: 49.99,
-      items: 1,
-    },
-    {
-      id: generateId(),
-      userId,
-      orderNumber: `ZC-${10000 + Math.floor(Math.random() * 9000)}`,
-      date: new Date(now - 35 * day).toISOString(),
-      status: "Delivered",
-      total: 259.97,
-      items: 3,
-    },
-  ];
-
-  await writeDb((d) => {
-    d.orders.push(...demo);
-    d.wishlists[userId] = [
-      { productId: "z9zgtdh8bq2dw8t5033z2es3", addedAt: new Date().toISOString() },
-      { productId: "hundcs84lo1o1z2x9jw64bkv", addedAt: new Date().toISOString() },
-      { productId: "z4qe6op760dxa560pkswhila", addedAt: new Date().toISOString() },
-    ];
+/** Creates the tables the first time they are needed. */
+function ready(): Promise<void> {
+  globalForPg.pgReady ??= (async () => {
+    const db = pool();
+    await db.query(`CREATE SCHEMA IF NOT EXISTS ${S}`);
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS ${S}.users (
+        id text PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, password_hash text NOT NULL,
+        session_version integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS ${S}.addresses (
+        id text PRIMARY KEY, user_id text NOT NULL REFERENCES ${S}.users(id) ON DELETE CASCADE,
+        name text NOT NULL, street text NOT NULL, city text NOT NULL, state text NOT NULL, zip text NOT NULL,
+        country text NOT NULL DEFAULT 'India', is_default boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+      CREATE INDEX IF NOT EXISTS addresses_user_idx ON ${S}.addresses (user_id);
+      CREATE TABLE IF NOT EXISTS ${S}.wishlist_items (
+        user_id text NOT NULL REFERENCES ${S}.users(id) ON DELETE CASCADE, product_cuid text NOT NULL,
+        added_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, product_cuid));
+      CREATE TABLE IF NOT EXISTS ${S}.orders (
+        id text PRIMARY KEY, user_id text NOT NULL REFERENCES ${S}.users(id) ON DELETE CASCADE,
+        order_number text NOT NULL, placed_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'Processing',
+        total numeric(12,2) NOT NULL DEFAULT 0, items integer NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS orders_user_idx ON ${S}.orders (user_id);
+    `);
+  })().catch((error) => {
+    globalForPg.pgReady = undefined; // try again on the next request
+    throw error;
   });
+  return globalForPg.pgReady;
 }
 
-export async function writeDb(
-  mutator: (db: DbShape) => void | Promise<void>
-): Promise<DbShape> {
-  // Serialize writes so concurrent requests don't trample each other.
-  const next = writeQueue.then(async () => {
-    const db = await readDb();
-    await mutator(db);
-    await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), "utf8");
-    return db;
-  });
-  writeQueue = next.then(
-    () => undefined,
-    () => undefined
+async function query<T>(text: string, params: unknown[] = []): Promise<T[]> {
+  await ready();
+  return (await pool().query(text, params)).rows as T[];
+}
+
+type UserRow = { id: string; name: string; email: string; password_hash: string; session_version: number; created_at: Date };
+const toUser = (r: UserRow): StoredUser => ({
+  id: r.id, name: r.name, email: r.email, passwordHash: r.password_hash,
+  sessionVersion: r.session_version, createdAt: r.created_at.toISOString(),
+});
+
+type AddressRow = { id: string; user_id: string; name: string; street: string; city: string; state: string; zip: string; country: string; is_default: boolean };
+const toAddress = (r: AddressRow): StoredAddress => ({
+  id: r.id, userId: r.user_id, name: r.name, street: r.street, city: r.city,
+  state: r.state, zip: r.zip, country: r.country, isDefault: r.is_default,
+});
+
+/** True when a unique constraint rejected the write, for example a repeated email. */
+export const isDuplicate = (error: unknown) => (error as { code?: string })?.code === "23505";
+
+// ---- users ----------------------------------------------------------------
+export async function findUserByEmail(email: string): Promise<StoredUser | null> {
+  const [row] = await query<UserRow>(`SELECT * FROM ${S}.users WHERE email = $1`, [email]);
+  return row ? toUser(row) : null;
+}
+
+export async function findUserById(id: string): Promise<StoredUser | null> {
+  const [row] = await query<UserRow>(`SELECT * FROM ${S}.users WHERE id = $1`, [id]);
+  return row ? toUser(row) : null;
+}
+
+export async function createUser(user: { name: string; email: string; passwordHash: string }): Promise<StoredUser> {
+  const [row] = await query<UserRow>(
+    `INSERT INTO ${S}.users (id, name, email, password_hash) VALUES ($1, $2, $3, $4) RETURNING *`,
+    [generateId(), user.name, user.email, user.passwordHash]
   );
-  return next;
+  return toUser(row);
 }
 
+export async function updateUser(id: string, fields: { name?: string; email?: string }): Promise<StoredUser | null> {
+  const [row] = await query<UserRow>(
+    `UPDATE ${S}.users SET name = COALESCE($2, name), email = COALESCE($3, email) WHERE id = $1 RETURNING *`,
+    [id, fields.name ?? null, fields.email ?? null]
+  );
+  return row ? toUser(row) : null;
+}
+
+export async function endSessions(id: string): Promise<void> {
+  await query(`UPDATE ${S}.users SET session_version = session_version + 1 WHERE id = $1`, [id]);
+}
+
+// ---- addresses ------------------------------------------------------------
+export async function listAddresses(userId: string): Promise<StoredAddress[]> {
+  return (await query<AddressRow>(`SELECT * FROM ${S}.addresses WHERE user_id = $1 ORDER BY created_at`, [userId])).map(toAddress);
+}
+
+export async function createAddress(userId: string, a: Omit<StoredAddress, "id" | "userId">): Promise<StoredAddress> {
+  await ready();
+  const client = await pool().connect();
+  try {
+    await client.query("BEGIN");
+    if (a.isDefault) await client.query(`UPDATE ${S}.addresses SET is_default = false WHERE user_id = $1`, [userId]);
+    const { rows } = await client.query(
+      `INSERT INTO ${S}.addresses (id, user_id, name, street, city, state, zip, country, is_default)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+      [generateId(), userId, a.name, a.street, a.city, a.state, a.zip, a.country, a.isDefault]
+    );
+    await client.query("COMMIT");
+    return toAddress(rows[0]);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Changes only the owner's address; returns null when it is not theirs. */
+export async function updateAddress(
+  id: string,
+  userId: string,
+  f: Partial<Omit<StoredAddress, "id" | "userId">>
+): Promise<StoredAddress | null> {
+  await ready();
+  const client = await pool().connect();
+  try {
+    await client.query("BEGIN");
+    if (f.isDefault) await client.query(`UPDATE ${S}.addresses SET is_default = false WHERE user_id = $1`, [userId]);
+    const { rows } = await client.query(
+      `UPDATE ${S}.addresses SET name = COALESCE($3, name), street = COALESCE($4, street), city = COALESCE($5, city),
+         state = COALESCE($6, state), zip = COALESCE($7, zip), country = COALESCE($8, country), is_default = COALESCE($9, is_default)
+       WHERE id = $1 AND user_id = $2 RETURNING *`,
+      [id, userId, f.name ?? null, f.street ?? null, f.city ?? null, f.state ?? null, f.zip ?? null, f.country ?? null, f.isDefault ?? null]
+    );
+    await client.query("COMMIT");
+    return rows[0] ? toAddress(rows[0]) : null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function deleteAddress(id: string, userId: string): Promise<void> {
+  await query(`DELETE FROM ${S}.addresses WHERE id = $1 AND user_id = $2`, [id, userId]);
+}
+
+// ---- wishlist -------------------------------------------------------------
+export async function listWishlist(userId: string): Promise<WishlistEntry[]> {
+  const rows = await query<{ product_cuid: string; added_at: Date }>(
+    `SELECT product_cuid, added_at FROM ${S}.wishlist_items WHERE user_id = $1 ORDER BY added_at DESC`, [userId]);
+  return rows.map((r) => ({ productId: r.product_cuid, addedAt: r.added_at.toISOString() }));
+}
+
+export async function addWishlistItem(userId: string, productCuid: string): Promise<void> {
+  await query(`INSERT INTO ${S}.wishlist_items (user_id, product_cuid) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [userId, productCuid]);
+}
+
+export async function removeWishlistItem(userId: string, productCuid: string): Promise<void> {
+  await query(`DELETE FROM ${S}.wishlist_items WHERE user_id = $1 AND product_cuid = $2`, [userId, productCuid]);
+}
+
+// ---- orders ---------------------------------------------------------------
+export async function listOrders(userId: string): Promise<StoredOrder[]> {
+  const rows = await query<{ id: string; user_id: string; order_number: string; placed_at: Date; status: StoredOrder["status"]; total: string; items: number }>(
+    `SELECT * FROM ${S}.orders WHERE user_id = $1 ORDER BY placed_at DESC`, [userId]);
+  return rows.map((r) => ({
+    id: r.id, userId: r.user_id, orderNumber: r.order_number, date: r.placed_at.toISOString(),
+    status: r.status, total: Number(r.total), items: r.items,
+  }));
+}
+
+// ---- passwords ------------------------------------------------------------
 /** Salted scrypt: slow to guess, with a different salt for every password. */
 export function hashPassword(plain: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -168,13 +224,9 @@ export function hashPassword(plain: string): string {
 
 export function verifyPassword(plain: string, hash: string): boolean {
   const [scheme, salt, key] = hash.split("$");
-  const actual =
-    scheme === "scrypt" && salt && key
-      ? crypto.scryptSync(plain, salt, 64).toString("hex")
-      : // Accounts created before scrypt.
-        crypto.createHash("sha256").update(`${plain}::zencarta-salt`).digest("hex");
-  const expected = scheme === "scrypt" ? (key ?? "") : hash;
-  return actual.length === expected.length && crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
+  if (scheme !== "scrypt" || !salt || !key) return false;
+  const actual = crypto.scryptSync(plain, salt, 64).toString("hex");
+  return actual.length === key.length && crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(key));
 }
 
 export function generateId(): string {

@@ -1,12 +1,6 @@
 import { clientAddress, rateLimited } from "@/lib/server/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  generateId,
-  hashPassword,
-  readDb,
-  seedUserDemoData,
-  writeDb,
-} from "@/lib/server/db";
+import { createUser, hashPassword, isDuplicate } from "@/lib/server/db";
 import { setSessionCookie } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -56,27 +50,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const db = await readDb();
-  if (db.users.some((u) => u.email === email)) {
-    return NextResponse.json(
-      { error: "An account with this email already exists." },
-      { status: 409 }
-    );
+  let user;
+  try {
+    user = await createUser({ name, email, passwordHash: hashPassword(password) });
+  } catch (error) {
+    if (isDuplicate(error)) {
+      return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
+    }
+    throw error;
   }
 
-  const user = {
-    id: generateId(),
-    name,
-    email,
-    passwordHash: hashPassword(password),
-    createdAt: new Date().toISOString(),
-  };
-
-  await writeDb((d) => {
-    d.users.push(user);
-  });
-
-  await seedUserDemoData(user.id);
   await setSessionCookie(user.id);
 
   return NextResponse.json({

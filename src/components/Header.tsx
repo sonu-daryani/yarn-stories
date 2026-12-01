@@ -196,11 +196,11 @@ export function Header() {
           <button
             type="button"
             onClick={openSearch}
-            className="hidden flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white text-left text-sm text-brand-muted transition-colors hover:border-brand-primary md:flex dark:border-[#3b2a24] dark:bg-[#231815]"
+            className="hidden min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white text-left text-sm text-brand-muted transition-colors hover:border-brand-primary md:flex dark:border-[#3b2a24] dark:bg-[#231815]"
             aria-label="Search for products"
           >
             <span className="flex-1 truncate px-4 py-2.5">Search for products…</span>
-            <span className="flex shrink-0 items-center gap-1 border-x border-slate-200 px-3 py-2.5 dark:border-[#3b2a24]">
+            <span className="hidden shrink-0 items-center gap-1 border-x lg:flex border-slate-200 px-3 py-2.5 dark:border-[#3b2a24]">
               All Categories
               <ChevronDown className="h-3.5 w-3.5" />
             </span>
@@ -237,7 +237,7 @@ export function Header() {
             <button
               type="button"
               onClick={openCart}
-              className="relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary dark:text-slate-100"
+              className="relative flex min-h-10 min-w-10 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary dark:text-slate-100"
               aria-label={`Shopping cart, ${itemCount} items`}
             >
               <span className="relative">

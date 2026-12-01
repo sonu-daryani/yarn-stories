@@ -1,7 +1,7 @@
-import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
-import { generateId, readDb, writeDb } from "@/lib/server/db";
+import { createAddress, listAddresses } from "@/lib/server/db";
+import { readObject, text } from "@/lib/server/input";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +10,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-
-  const db = await readDb();
-  const addresses = db.addresses.filter((a) => a.userId === user.id);
-  return NextResponse.json({ addresses });
+  return NextResponse.json({ addresses: await listAddresses(user.id) });
 }
 
 export async function POST(request: NextRequest) {
@@ -33,37 +30,15 @@ export async function POST(request: NextRequest) {
   const state = text(body.state);
   const zip = text(body.zip, 20);
   const country = text(body.country) ?? "India";
-  const isDefault = body.isDefault === true;
 
   if (!name || !street || !city || !state || !zip) {
     return NextResponse.json({ error: "name, street, city, state, and zip are required" }, { status: 400 });
   }
 
-  const existing = (await readDb()).addresses.filter((a) => a.userId === user.id);
-  if (existing.length >= 20) {
+  if ((await listAddresses(user.id)).length >= 20) {
     return NextResponse.json({ error: "Address limit reached" }, { status: 400 });
   }
 
-  const newAddress = {
-    id: generateId(),
-    userId: user.id,
-    name,
-    street,
-    city,
-    state,
-    zip,
-    country,
-    isDefault,
-  };
-
-  await writeDb((db) => {
-    if (isDefault) {
-      db.addresses.forEach((a) => {
-        if (a.userId === user.id) a.isDefault = false;
-      });
-    }
-    db.addresses.push(newAddress);
-  });
-
-  return NextResponse.json({ address: newAddress }, { status: 201 });
+  const address = await createAddress(user.id, { name, street, city, state, zip, country, isDefault: body.isDefault === true });
+  return NextResponse.json({ address }, { status: 201 });
 }

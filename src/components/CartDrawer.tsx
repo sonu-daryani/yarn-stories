@@ -136,9 +136,13 @@ export function CartDrawer() {
               ))}
             </ul>
           )}
+          {/* Scrolls with the items, so it never squeezes them on short screens. */}
+          {items.length > 0 && (
+            <div className="-mx-5 mt-4">
+              <CartUpsell items={items} />
+            </div>
+          )}
         </div>
-
-        {items.length > 0 && <CartUpsell items={items} />}
 
         {items.length > 0 && (
           <div className="border-t border-slate-100 p-5 dark:border-[#3b2a24]">

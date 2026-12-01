@@ -108,9 +108,9 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
 
   return (
     <PageShell>
-      <div className="bg-brand-surface py-10 sm:py-14">
+      <div className="bg-brand-surface py-6 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav className="mb-6 flex items-center gap-1.5 text-sm text-brand-muted">
+          <nav className="mb-4 sm:mb-6 flex items-center gap-1.5 text-sm text-brand-muted">
             <Link href="/" className="hover:text-brand-primary">
               Home
             </Link>
@@ -135,11 +135,11 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand-primary lg:hidden dark:border-[#3b2a24] dark:text-slate-100"
+                className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm sm:px-4 font-medium text-brand-ink transition-colors hover:border-brand-primary lg:hidden dark:border-[#3b2a24] dark:text-slate-100"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -149,12 +149,12 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
                   </span>
                 )}
               </button>
-              <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-brand-ink dark:border-[#3b2a24] dark:bg-[#231815] dark:text-slate-100">
+              <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm whitespace-nowrap sm:flex-none font-medium text-brand-ink dark:border-[#3b2a24] dark:bg-[#231815] dark:text-slate-100">
                 Sort by
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortOption)}
-                  className="bg-transparent outline-none"
+                  className="h-full w-full min-w-0 text-ellipsis bg-transparent outline-none"
                   aria-label="Sort products"
                 >
                   <option value="featured">Popularity</option>
@@ -166,7 +166,7 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
             </div>
           </div>
 
-          <div className="relative mt-6 max-w-md">
+          <div className="relative mt-4 sm:mt-6 sm:max-w-md">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted" />
             <input
               type="text"
@@ -177,9 +177,9 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
             />
           </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
+          <div className="mt-6 grid grid-cols-1 gap-8 sm:mt-8 lg:grid-cols-[240px_minmax(0,1fr)]">
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-[#3b2a24] dark:bg-[#231815]">
+              <div className="sticky top-44 max-h-[calc(100dvh-12rem)] overflow-y-auto rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-[#3b2a24] dark:bg-[#231815]">
                 <ShopFiltersSidebar
                   categories={categories}
                   filters={filters}
@@ -194,7 +194,7 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
               {loading ? (
                 <ProductSkeletonGrid
                   count={12}
-                  className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+                  className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
                 />
               ) : sorted.length === 0 ? (
                 <div className="rounded-xl border border-slate-100 bg-white p-10 text-center text-sm text-brand-muted shadow-sm dark:border-[#3b2a24] dark:bg-[#231815]">
@@ -213,7 +213,7 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
                 <>
                   <Reveal
                     variants={staggerContainer}
-                    className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+                    className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
                   >
                     {visible.map((product, i) => (
                       <ProductCard key={product.cuid} product={product} eager={i < 4} />

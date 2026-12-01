@@ -1,7 +1,7 @@
-import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
-import { readDb, writeDb } from "@/lib/server/db";
+import { deleteAddress, updateAddress } from "@/lib/server/db";
+import { readObject, text } from "@/lib/server/input";
 
 export const dynamic = "force-dynamic";
 
@@ -20,31 +20,20 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const db = await readDb();
-  const existing = db.addresses.find((a) => a.id === id && a.userId === user.id);
-  if (!existing) {
+  // Only these fields can change; id and owner never do.
+  const address = await updateAddress(id, user.id, {
+    name: text(body.name) ?? undefined,
+    street: text(body.street) ?? undefined,
+    city: text(body.city) ?? undefined,
+    state: text(body.state) ?? undefined,
+    zip: text(body.zip, 20) ?? undefined,
+    country: text(body.country) ?? undefined,
+    isDefault: typeof body.isDefault === "boolean" ? body.isDefault : undefined,
+  });
+  if (!address) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-
-  await writeDb((d) => {
-    const idx = d.addresses.findIndex((a) => a.id === id);
-    if (idx === -1) return;
-    if (body.isDefault) {
-      d.addresses.forEach((a) => {
-        if (a.userId === user.id) a.isDefault = false;
-      });
-    }
-    // Copy only the editable fields, never id or userId.
-    const target = d.addresses[idx];
-    for (const field of ["name", "street", "city", "state", "zip", "country"] as const) {
-      const value = text(body[field]);
-      if (value) target[field] = value;
-    }
-    if (typeof body.isDefault === "boolean") target.isDefault = body.isDefault;
-  });
-
-  const updated = (await readDb()).addresses.find((a) => a.id === id);
-  return NextResponse.json({ address: updated });
+  return NextResponse.json({ address });
 }
 
 export async function DELETE(
@@ -57,10 +46,6 @@ export async function DELETE(
   }
 
   const { id } = await params;
-
-  await writeDb((d) => {
-    d.addresses = d.addresses.filter((a) => !(a.id === id && a.userId === user.id));
-  });
-
+  await deleteAddress(id, user.id);
   return NextResponse.json({ ok: true });
 }

@@ -1,7 +1,7 @@
 import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
-import { readDb, writeDb } from "@/lib/server/db";
+import { isDuplicate, updateUser } from "@/lib/server/db";
 
 export const dynamic = "force-dynamic";
 
@@ -28,26 +28,15 @@ export async function PATCH(request: NextRequest) {
       { status: 400 }
     );
   }
-  // Pre-check email uniqueness so we can return a clean 409.
-  if (email && email !== user.email) {
-    const db = await readDb();
-    if (db.users.some((u) => u.id !== user.id && u.email === email)) {
-      return NextResponse.json(
-        { error: "That email is already in use." },
-        { status: 409 }
-      );
+  let updated;
+  try {
+    updated = await updateUser(user.id, { name: name ?? undefined, email: email && email !== user.email ? email : undefined });
+  } catch (error) {
+    if (isDuplicate(error)) {
+      return NextResponse.json({ error: "That email is already in use." }, { status: 409 });
     }
+    throw error;
   }
-
-  await writeDb((db) => {
-    const u = db.users.find((u) => u.id === user.id);
-    if (!u) return;
-    if (name) u.name = name;
-    if (email && email !== u.email) u.email = email;
-  });
-
-  const db = await readDb();
-  const updated = db.users.find((u) => u.id === user.id);
   if (!updated) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
