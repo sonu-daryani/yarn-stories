@@ -4,9 +4,15 @@
  */
 const hits = new Map<string, { count: number; resetAt: number }>();
 
-export function rateLimited(request: Request, bucket: string, limit = 10, windowMs = 10 * 60 * 1000): boolean {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const key = `${bucket}:${ip}`;
+export function clientAddress(request: Request): string {
+  // Vercel sets x-real-ip itself; x-forwarded-for can be supplied by the caller elsewhere.
+  const forwarded = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0].trim() || "unknown";
+}
+
+/** `who` is an address or an account, so changing addresses does not reset an account's count. */
+export function rateLimited(bucket: string, who: string, limit = 10, windowMs = 10 * 60 * 1000): boolean {
+  const key = `${bucket}:${who}`;
   const now = Date.now();
   if (hits.size > 5000) hits.clear();
 

@@ -38,3 +38,15 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://yarn-stori
 
 export const SITE_DESCRIPTION =
   "Handmade crochet keychains, plushies, accessories, home and car decor, and custom orders from Yarn Stories.";
+
+/** Link preview image: a screenshot of the home page. Use a new file name when replacing it. */
+const shareImagePath = "/og/yarn-stories-home-v2.jpg";
+
+export const SHARE_IMAGE = {
+  url: shareImagePath,
+  secureUrl: `${SITE_URL}${shareImagePath}`,
+  type: "image/jpeg",
+  width: 1200,
+  height: 630,
+  alt: "Yarn Stories home page: handmade crochet, made with love",
+};

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { JsonLd } from "@/components/JsonLd";
 import { categories, products } from "@/data/products";
-import { brand } from "@/lib/brand";
+import { brand, SHARE_IMAGE } from "@/lib/brand";
 import { breadcrumbs, itemList } from "@/lib/seo";
 
 type Props = { searchParams: Promise<{ category?: string }> };
@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       url,
       title: `${title} | ${brand.name}`,
       description,
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }],
+      images: [SHARE_IMAGE],
     },
   };
 }

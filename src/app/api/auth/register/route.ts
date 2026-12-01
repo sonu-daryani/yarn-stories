@@ -1,4 +1,4 @@
-import { rateLimited } from "@/lib/server/rate-limit";
+import { clientAddress, rateLimited } from "@/lib/server/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import {
   generateId,
@@ -18,13 +18,13 @@ type Body = {
 };
 
 export async function POST(request: NextRequest) {
-  if (rateLimited(request, "register", 5)) {
+  if (rateLimited("register", clientAddress(request), 5)) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
 
   let body: Body;
   try {
-    body = (await request.json()) as Body;
+    body = ((await request.json()) ?? {}) as Body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
@@ -42,9 +42,10 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  if (password.length < 6) {
+  const common = /^(.)\1+$|^(password|12345678|123456789|1234567890|qwerty123|iloveyou)\d*$/i;
+  if (password.length < 8 || common.test(password)) {
     return NextResponse.json(
-      { error: "Password must be at least 6 characters." },
+      { error: "Use at least 8 characters and avoid common passwords." },
       { status: 400 }
     );
   }

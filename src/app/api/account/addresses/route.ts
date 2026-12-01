@@ -1,3 +1,4 @@
+import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
 import { generateId, readDb, writeDb } from "@/lib/server/db";
@@ -21,20 +22,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
-    name?: string;
-    street?: string;
-    city?: string;
-    state?: string;
-    zip?: string;
-    country?: string;
-    isDefault?: boolean;
-  };
+  const body = await readObject(request);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 
-  const { name, street, city, state, zip, country = "India", isDefault = false } = body;
+  const name = text(body.name);
+  const street = text(body.street);
+  const city = text(body.city);
+  const state = text(body.state);
+  const zip = text(body.zip, 20);
+  const country = text(body.country) ?? "India";
+  const isDefault = body.isDefault === true;
 
   if (!name || !street || !city || !state || !zip) {
     return NextResponse.json({ error: "name, street, city, state, and zip are required" }, { status: 400 });
+  }
+
+  const existing = (await readDb()).addresses.filter((a) => a.userId === user.id);
+  if (existing.length >= 20) {
+    return NextResponse.json({ error: "Address limit reached" }, { status: 400 });
   }
 
   const newAddress = {

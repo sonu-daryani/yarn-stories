@@ -12,6 +12,8 @@ export type StoredUser = {
   name: string;
   email: string;
   passwordHash: string;
+  /** Increased on logout to void earlier session cookies. */
+  sessionVersion?: number;
   createdAt: string;
 };
 

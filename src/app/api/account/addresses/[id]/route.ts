@@ -1,3 +1,4 @@
+import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
 import { readDb, writeDb } from "@/lib/server/db";
@@ -14,15 +15,10 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const body = (await request.json()) as Partial<{
-    name: string;
-    street: string;
-    city: string;
-    state: string;
-    zip: string;
-    country: string;
-    isDefault: boolean;
-  }>;
+  const body = await readObject(request);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 
   const db = await readDb();
   const existing = db.addresses.find((a) => a.id === id && a.userId === user.id);
@@ -41,8 +37,8 @@ export async function PATCH(
     // Copy only the editable fields, never id or userId.
     const target = d.addresses[idx];
     for (const field of ["name", "street", "city", "state", "zip", "country"] as const) {
-      const value = body[field];
-      if (typeof value === "string" && value.length <= 200) target[field] = value;
+      const value = text(body[field]);
+      if (value) target[field] = value;
     }
     if (typeof body.isDefault === "boolean") target.isDefault = body.isDefault;
   });

@@ -1,3 +1,5 @@
+import { products } from "@/data/products";
+import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
 import { readDb, writeDb, type WishlistEntry } from "@/lib/server/db";
@@ -18,17 +20,15 @@ export async function POST(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const body = (await request.json().catch(() => ({}))) as {
-    productId?: string;
-  };
-  if (!body.productId) {
+  const body = await readObject(request);
+  const productId = text(body?.productId, 64);
+  // Only real products can be saved.
+  if (!productId || !products.some((p) => p.cuid === productId)) {
     return NextResponse.json(
       { error: "productId is required" },
       { status: 400 }
     );
   }
-
-  const productId = body.productId;
 
   await writeDb((db) => {
     const list = db.wishlists[user.id] ?? [];
@@ -49,10 +49,9 @@ export async function DELETE(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const body = (await request.json().catch(() => ({}))) as {
-    productId?: string;
-  };
-  if (!body.productId) {
+  const body = await readObject(request);
+  const productId = text(body?.productId, 64);
+  if (!productId) {
     return NextResponse.json(
       { error: "productId is required" },
       { status: 400 }
@@ -62,7 +61,7 @@ export async function DELETE(request: NextRequest) {
   await writeDb((db) => {
     const list = db.wishlists[user.id] ?? [];
     db.wishlists[user.id] = list.filter(
-      (w) => w.productId !== body.productId
+      (w) => w.productId !== productId
     );
   });
 

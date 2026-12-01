@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { Providers } from "@/components/Providers";
-import { brand, SITE_DESCRIPTION, SITE_URL } from "@/lib/brand";
+import { brand, SHARE_IMAGE, SITE_DESCRIPTION, SITE_URL } from "@/lib/brand";
 import "./globals.css";
 
 const inter = Inter({
@@ -37,8 +37,9 @@ export const metadata: Metadata = {
     url: "/",
     title: "Yarn Stories | Handmade crochet, made with love",
     description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: [SHARE_IMAGE.url] },
 };
 
 export const viewport: Viewport = {

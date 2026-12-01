@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Product } from "@/data/products";
+import { products, type Product } from "@/data/products";
 import { legacyProductIds } from "@/data/legacy-ids";
 
 export type CartItem = Product & { quantity: number };
@@ -73,6 +73,18 @@ export const useCartStore = create<CartState>()(
         return { items };
       },
       partialize: (state) => ({ items: state.items }),
+      // Saved carts keep only the choice and quantity; name, price and photo are
+      // taken from the catalogue, so edited or outdated prices are not reused.
+      merge: (saved, current) => {
+        const items = ((saved as { items?: CartItem[] })?.items ?? []).flatMap((item) => {
+          const product = products.find((p) => p.cuid === item.cuid);
+          // Supplier (CJ) products are not in this list and are left as saved.
+          const latest = product ?? (item.source === "cj" ? item : null);
+          const quantity = Math.min(99, Math.max(1, Math.floor(Number(item.quantity)) || 1));
+          return latest ? [{ ...latest, quantity }] : [];
+        });
+        return { ...current, items };
+      },
     }
   )
 );

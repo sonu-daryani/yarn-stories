@@ -1,10 +1,9 @@
+import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
 import { readDb, writeDb } from "@/lib/server/db";
 
 export const dynamic = "force-dynamic";
-
-type Body = { name?: string; email?: string };
 
 export async function PATCH(request: NextRequest) {
   const user = await getCurrentUser();
@@ -12,15 +11,16 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: Body;
-  try {
-    body = (await request.json()) as Body;
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await readObject(request);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const name = body.name?.trim();
-  const email = body.email?.trim().toLowerCase();
+  const name = body.name === undefined ? undefined : text(body.name, 100);
+  const email = body.email === undefined ? undefined : text(body.email, 254)?.toLowerCase();
+  if (name === null || email === undefined && body.email !== undefined) {
+    return NextResponse.json({ error: "Name or email is empty or too long." }, { status: 400 });
+  }
 
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json(
@@ -28,13 +28,6 @@ export async function PATCH(request: NextRequest) {
       { status: 400 }
     );
   }
-  if (name !== undefined && name.length === 0) {
-    return NextResponse.json(
-      { error: "Name cannot be empty." },
-      { status: 400 }
-    );
-  }
-
   // Pre-check email uniqueness so we can return a clean 409.
   if (email && email !== user.email) {
     const db = await readDb();
