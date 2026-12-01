@@ -199,7 +199,7 @@ const listedProducts: Product[] = [
 export const MAX_DISCOUNT_PERCENT = 70;
 
 /**
- * Discounts in one place, as a percentage off each product's list price above.
+ * Discounts in one place: the percentage off the marked price. Customers pay the list price above.
  * Remove a line (or set 0) to end a discount. Values above 70 are cut to 70.
  * These are sample discounts: set the ones the owner actually wants.
  */
@@ -218,10 +218,13 @@ const discountPercent: Record<string, number> = {
   x8szweqq1mhu7zrdebu6t9nc: 45, // Hanging Leaf Planter
 };
 
-/** The catalogue the whole site uses: `price` is what customers pay, `originalPrice` the price before the discount. */
+/**
+ * The catalogue the whole site uses. `price` is what customers pay and stays the listed price;
+ * `originalPrice` is the higher marked price, set so the gap equals the discount percentage.
+ */
 export const products: Product[] = listedProducts.map((product) => {
   const percent = Math.min(MAX_DISCOUNT_PERCENT, Math.max(0, discountPercent[product.cuid] ?? 0));
   if (!percent) return product;
-  // Rounded up to a whole rupee, so the saving never goes past the percentage.
-  return { ...product, originalPrice: product.price, price: Math.ceil((product.price * (100 - percent)) / 100) };
+  // Rounded down to a whole rupee, so the shown discount never goes past the percentage.
+  return { ...product, originalPrice: Math.floor((product.price * 100) / (100 - percent)) };
 });

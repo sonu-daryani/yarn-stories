@@ -16,7 +16,7 @@ export type StoredOrder = {
   userId: string;
   orderNumber: string;
   date: string;
-  status: "Delivered" | "Shipped" | "Processing" | "Cancelled";
+  status: "Pending" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
   total: number;
   items: number;
 };
@@ -71,9 +71,15 @@ function ready(): Promise<void> {
         added_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, product_cuid));
       CREATE TABLE IF NOT EXISTS ${S}.orders (
         id text PRIMARY KEY, user_id text NOT NULL REFERENCES ${S}.users(id) ON DELETE CASCADE,
-        order_number text NOT NULL, placed_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'Processing',
+        order_number text NOT NULL, placed_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'Pending',
         total numeric(12,2) NOT NULL DEFAULT 0, items integer NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS orders_user_idx ON ${S}.orders (user_id);
+      ALTER TABLE ${S}.orders ALTER COLUMN user_id DROP NOT NULL;
+      ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS client_ref text UNIQUE;
+      ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS customer jsonb;
+      ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS lines jsonb;
+      ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS subtotal numeric(12,2) NOT NULL DEFAULT 0;
+      ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS delivery_fee numeric(12,2) NOT NULL DEFAULT 0;
     `);
   })().catch((error) => {
     globalForPg.pgReady = undefined; // try again on the next request
@@ -213,6 +219,48 @@ export async function listOrders(userId: string): Promise<StoredOrder[]> {
     id: r.id, userId: r.user_id, orderNumber: r.order_number, date: r.placed_at.toISOString(),
     status: r.status, total: Number(r.total), items: r.items,
   }));
+}
+
+export type OrderLine = { cuid: string; name: string; unitPrice: number; quantity: number };
+export type OrderCustomer = {
+  name: string; email: string; phone: string; address: string; city: string; state: string; zip: string;
+};
+
+function orderNumber(): string {
+  return `YS-${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+}
+
+/**
+ * Saves an order. The same clientRef updates the order while it is still Pending,
+ * so going back and forth in checkout does not create duplicates.
+ */
+export async function saveOrder(o: {
+  clientRef: string;
+  userId: string | null;
+  customer: OrderCustomer;
+  lines: OrderLine[];
+  subtotal: number;
+  deliveryFee: number;
+}): Promise<{ orderNumber: string; total: number }> {
+  const total = o.subtotal + o.deliveryFee;
+  const items = o.lines.reduce((n, l) => n + l.quantity, 0);
+  const [updated] = await query<{ order_number: string }>(
+    `UPDATE ${S}.orders SET user_id = $2, customer = $3, lines = $4, subtotal = $5, delivery_fee = $6, total = $7, items = $8
+     WHERE client_ref = $1 AND status = 'Pending' RETURNING order_number`,
+    [o.clientRef, o.userId, JSON.stringify(o.customer), JSON.stringify(o.lines), o.subtotal, o.deliveryFee, total, items]
+  );
+  if (updated) return { orderNumber: updated.order_number, total };
+
+  const number = orderNumber();
+  const [created] = await query<{ order_number: string }>(
+    `INSERT INTO ${S}.orders (id, user_id, order_number, status, total, items, client_ref, customer, lines, subtotal, delivery_fee)
+     VALUES ($1,$2,$3,'Pending',$4,$5,$6,$7,$8,$9,$10)
+     ON CONFLICT (client_ref) DO NOTHING RETURNING order_number`,
+    [generateId(), o.userId, number, total, items, o.clientRef, JSON.stringify(o.customer), JSON.stringify(o.lines), o.subtotal, o.deliveryFee]
+  );
+  // A reference whose order has moved past Pending is not reused.
+  if (!created) throw new Error("Order reference already used");
+  return { orderNumber: created.order_number, total };
 }
 
 // ---- passwords ------------------------------------------------------------

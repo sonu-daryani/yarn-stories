@@ -50,11 +50,49 @@ export default function CheckoutPage() {
     cvv: "",
   });
 
-  const handleShippingSubmit = (e: React.FormEvent) => {
+  // One reference per checkout visit, so going back and forward updates the same order.
+  const [clientRef] = useState(() => crypto.randomUUID());
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [orderTotal, setOrderTotal] = useState(0);
+
+  const handleShippingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setOrderNumber(`YS-${Date.now().toString(36).toUpperCase()}`);
-    setStep("payment");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSaving(true);
+    setSaveError("");
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clientRef,
+          items: items.map((i) => ({ cuid: i.cuid, quantity: i.quantity })),
+          shipping: {
+            name: `${shipping.firstName} ${shipping.lastName}`.trim(),
+            email: shipping.email,
+            phone: shipping.phone,
+            address: shipping.address,
+            city: shipping.city,
+            state: shipping.state,
+            zip: shipping.zip,
+          },
+        }),
+      });
+      const data = (await res.json()) as { orderNumber?: string; total?: number; error?: string };
+      if (!res.ok || !data.orderNumber || data.total === undefined) {
+        setSaveError(data.error ?? "Could not save your order. Please try again.");
+        return;
+      }
+      // The total and order number come from the server, from its own price list.
+      setOrderNumber(data.orderNumber);
+      setOrderTotal(data.total);
+      setStep("payment");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setSaveError("Network error. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
@@ -364,10 +402,16 @@ export default function CheckoutPage() {
                   </div>
                   <button
                     type="submit"
+                    disabled={saving}
                     className="mt-8 w-full rounded-lg bg-brand-primary py-3.5 text-sm font-semibold text-white uppercase transition-colors hover:bg-brand-primary-dark sm:w-auto sm:px-10"
                   >
-                    Continue to Payment
+                    {saving ? "Saving your order…" : "Continue to Payment"}
                   </button>
+                  {saveError && (
+                    <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
+                      {saveError}
+                    </p>
+                  )}
                 </motion.form>
               )}
 
@@ -381,7 +425,7 @@ export default function CheckoutPage() {
                   className="flex flex-col gap-2"
                 >
                   <PaymentOptions
-                    total={total}
+                    total={orderTotal || total}
                     orderNumber={orderNumber}
                     shipping={shipping}
                     items={items}

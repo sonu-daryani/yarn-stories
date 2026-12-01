@@ -23,7 +23,7 @@ type AccountOrder = {
   id: string;
   orderNumber: string;
   date: string;
-  status: "Delivered" | "Shipped" | "Processing" | "Cancelled";
+  status: "Pending" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
   total: number;
   items: number;
 };
