@@ -55,7 +55,7 @@ function ReelCard({ reel, onOpen }: { reel: Reel; onOpen: () => void }) {
         onTimeUpdate={(e) => {
           const { currentTime, duration } = e.currentTarget;
           if (barRef.current && duration) {
-            barRef.current.style.transform = `scaleX(${currentTime / duration})`;
+            barRef.current.style.width = `${Math.min(100, (currentTime / duration) * 100)}%`;
           }
         }}
         className="absolute inset-0 h-full w-full object-cover"
@@ -66,7 +66,7 @@ function ReelCard({ reel, onOpen }: { reel: Reel; onOpen: () => void }) {
         className={`absolute inset-x-4 top-3 h-0.5 overflow-hidden rounded-full bg-white/30 transition-opacity ${playing ? "opacity-100" : "opacity-0"}`}
         aria-hidden
       >
-        <span ref={barRef} className="block h-full origin-left scale-x-0 bg-white" />
+        <span ref={barRef} className="block h-full w-0 bg-white" />
       </span>
 
       <span

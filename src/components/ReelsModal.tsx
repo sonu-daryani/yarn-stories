@@ -131,7 +131,7 @@ function Player({ reels, index, onChange, onClose }: PlayerProps) {
           onTimeUpdate={(e) => {
             const { currentTime, duration } = e.currentTarget;
             if (barRef.current && duration) {
-              barRef.current.style.transform = `scaleX(${currentTime / duration})`;
+              barRef.current.style.width = `${Math.min(100, (currentTime / duration) * 100)}%`;
             }
           }}
           onClick={togglePlay}
@@ -150,7 +150,7 @@ function Player({ reels, index, onChange, onClose }: PlayerProps) {
           {reels.map((r, i) => (
             <span key={r.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/30">
               {i < index && <span className="block h-full bg-white" />}
-              {i === index && <span key={r.id} ref={barRef} className="block h-full origin-left scale-x-0 bg-white" />}
+              {i === index && <span key={r.id} ref={barRef} className="block h-full w-0 bg-white" />}
             </span>
           ))}
         </div>

@@ -31,7 +31,7 @@ export const categories = [
 
 // PLACEHOLDER PRICES (in rupees): replace with the shop owner's real price list.
 // Ratings stay at 0 until real customer reviews exist; the UI hides them.
-export const products: Product[] = [
+const listedProducts: Product[] = [
   {
     cuid: "z9zgtdh8bq2dw8t5033z2es3",
     name: "Crochet Keychain Assortment",
@@ -194,3 +194,34 @@ export const products: Product[] = [
     source: "static",
   },
 ];
+
+/** The deepest discount allowed on any product. */
+export const MAX_DISCOUNT_PERCENT = 70;
+
+/**
+ * Discounts in one place, as a percentage off each product's list price above.
+ * Remove a line (or set 0) to end a discount. Values above 70 are cut to 70.
+ * These are sample discounts: set the ones the owner actually wants.
+ */
+const discountPercent: Record<string, number> = {
+  z9zgtdh8bq2dw8t5033z2es3: 30, // Crochet Keychain Assortment
+  har7l87gj011l5b0kpxzngqj: 20, // Evil Eye Keychain
+  epzhki57lfsewq6jahmwg7h2: 25, // Daisy Keychain
+  hundcs84lo1o1z2x9jw64bkv: 25, // Strawberry Keychain
+  uebc3phk2rzknxvgbpbpivt6: 15, // Mushroom Buddy Keychain
+  qsqdamzs94hfqb13kcglzesm: 40, // Crochet Penguin Plushie
+  n6ge833gwr2fh1ujf0sojo1s: 50, // Striped Muffler Gift Box
+  z4qe6op760dxa560pkswhila: 70, // Black & Grey Muffler
+  q6ejn6ups2p9th4hguiq2mak: 30, // Lavender Flower Pouch
+  h40o2bolmp92t0kh1n4qb1tz: 20, // Crochet Scrunchie
+  mw46enl538kc0px9zsngjxx9: 35, // Car Mirror Hanging Plant
+  x8szweqq1mhu7zrdebu6t9nc: 45, // Hanging Leaf Planter
+};
+
+/** The catalogue the whole site uses: `price` is what customers pay, `originalPrice` the price before the discount. */
+export const products: Product[] = listedProducts.map((product) => {
+  const percent = Math.min(MAX_DISCOUNT_PERCENT, Math.max(0, discountPercent[product.cuid] ?? 0));
+  if (!percent) return product;
+  // Rounded up to a whole rupee, so the saving never goes past the percentage.
+  return { ...product, originalPrice: product.price, price: Math.ceil((product.price * (100 - percent)) / 100) };
+});

@@ -17,6 +17,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
 import { useCatalogStore } from "@/stores/catalog-store";
+import { MAX_DISCOUNT_PERCENT } from "@/data/products";
 
 const shopLinks = ["All Products", "Best Sellers"];
 
@@ -172,13 +173,13 @@ export function Header() {
     >
       <div className="overflow-hidden bg-brand-ink py-2 text-[11px] font-medium tracking-wide text-white sm:text-center sm:text-xs">
         <div className="flex animate-marquee gap-12 whitespace-nowrap sm:animate-none sm:justify-center">
-          <span>Free Delivery on Orders of {formatPrice(FREE_SHIPPING_THRESHOLD)} or More</span>
+          <span>Sale: up to {MAX_DISCOUNT_PERCENT}% off</span>
           <span>|</span>
-          <span>Handmade with Love</span>
+          <span>Free Delivery on Orders of {formatPrice(FREE_SHIPPING_THRESHOLD)} or More</span>
           <span className="sm:hidden">|</span>
-          <span className="sm:hidden">Custom Orders Welcome</span>
+          <span className="sm:hidden">Handmade with Love</span>
           <span className="sm:hidden" aria-hidden>
-            Free Delivery on Orders of {formatPrice(FREE_SHIPPING_THRESHOLD)} or More
+            Sale: up to {MAX_DISCOUNT_PERCENT}% off
           </span>
           <span className="sm:hidden" aria-hidden>
             |
