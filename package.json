@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "upload:reels": "node --env-file=.env.local scripts/upload-reels.mjs"
+    "upload:media": "node --env-file=.env.local scripts/upload-media.mjs"
   },
   "dependencies": {
     "@paypal/react-paypal-js": "^10.0.0",

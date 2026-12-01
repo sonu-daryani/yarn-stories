@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/hero";
@@ -31,6 +32,8 @@ const ProductGrid = dynamic(
 const Newsletter = dynamic(
   () => import("@/components/Newsletter").then((m) => ({ default: m.Newsletter }))
 );
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (

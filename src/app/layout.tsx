@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { brand, SITE_DESCRIPTION, SITE_URL } from "@/lib/brand";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,9 +15,37 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Yarn Stories | Handmade crochet, made with love",
-  description:
-    "Handmade crochet keychains, plushies, accessories, decor and custom orders from Yarn Stories.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Yarn Stories | Handmade crochet, made with love",
+    template: "%s | Yarn Stories",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: brand.name,
+  keywords: [
+    "handmade crochet",
+    "crochet keychains",
+    "crochet plushies",
+    "crochet gifts India",
+    "custom crochet orders",
+    "Yarn Stories",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: brand.name,
+    locale: "en_IN",
+    url: "/",
+    title: "Yarn Stories | Handmade crochet, made with love",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fffaf6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a110e" },
+  ],
 };
 
 export default function RootLayout({

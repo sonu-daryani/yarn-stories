@@ -1,3 +1,4 @@
+import { media } from "@/lib/media";
 export type HeroSlide = {
   id: string;
   eyebrow: string;
@@ -20,7 +21,7 @@ export const heroSlides: HeroSlide[] = [
     highlight: "one stitch at a time.",
     description:
       "Handmade crochet keychains, plushies, accessories and decor, plus custom orders made just for you.",
-    image: "/yarn/keychains.jpg",
+    image: media("/yarn/keychains.jpg"),
     imageAlt: "A basket of crochet keychains",
     ctaPrimary: { label: "Shop Now", href: "/shop" },
     ctaSecondary: { label: "Custom Orders", href: "#custom" },
@@ -34,7 +35,7 @@ export const heroSlides: HeroSlide[] = [
     highlight: "every stitch.",
     description:
       "Cosy mufflers, packed with care. A thoughtful gift for the winter season.",
-    image: "/yarn/muffler-maroon.jpg",
+    image: media("/yarn/muffler-maroon.jpg"),
     imageAlt: "Maroon striped muffler in a gift box",
     ctaPrimary: { label: "Shop Accessories", href: "/shop?category=accessories" },
     ctaSecondary: { label: "View All", href: "#products" },
@@ -48,7 +49,7 @@ export const heroSlides: HeroSlide[] = [
     highlight: "lots of love.",
     description:
       "Soft and cuddly crochet companions, handcrafted one at a time.",
-    image: "/yarn/penguin.jpg",
+    image: media("/yarn/penguin.jpg"),
     imageAlt: "Crochet penguin plushie",
     ctaPrimary: { label: "Shop Plushies", href: "/shop?category=plushies" },
     ctaSecondary: { label: "Custom Orders", href: "#custom" },

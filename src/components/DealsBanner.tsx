@@ -1,5 +1,6 @@
 "use client";
 
+import { media } from "@/lib/media";
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
@@ -34,7 +35,7 @@ export function DealsBanner() {
 
         <Reveal variants={scaleIn}>
           <div className="relative h-64 w-64 overflow-hidden rounded-3xl ring-1 ring-white/20 sm:h-72 sm:w-72">
-            <Image src="/yarn/yarn-basket.jpg" alt="Yarn balls and crochet hooks" fill className="object-cover" sizes="288px" />
+            <Image src={media("/yarn/yarn-basket.jpg")} alt="Yarn balls and crochet hooks" fill className="object-cover" sizes="288px" />
           </div>
         </Reveal>
       </div>

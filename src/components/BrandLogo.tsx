@@ -1,3 +1,4 @@
+import { media } from "@/lib/media";
 import Link from "next/link";
 import Image from "next/image";
 import { brand } from "@/lib/brand";
@@ -13,7 +14,7 @@ type BrandLogoProps = {
 export function BrandLogo({ variant = "auto", size = "h-11 w-11", href = "/" }: BrandLogoProps) {
   const content = (
     <span className="flex items-center gap-2.5">
-      <Image src="/yarn/logo.jpg" alt="" width={150} height={150} className={`${size} rounded-full`} priority />
+      <Image src={media("/yarn/logo.jpg")} alt="" width={150} height={150} className={`${size} rounded-full`} priority />
       <span
         className={`font-display text-lg leading-none font-semibold whitespace-nowrap sm:text-xl ${
           variant === "light" ? "text-white" : "text-brand-ink dark:text-slate-100"

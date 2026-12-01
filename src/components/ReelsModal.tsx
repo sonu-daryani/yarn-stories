@@ -1,5 +1,6 @@
 "use client";
 
+import { media } from "@/lib/media";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -154,7 +155,7 @@ function Player({ reels, index, onChange, onClose }: PlayerProps) {
         </div>
 
         <div className="absolute inset-x-3 top-7 flex items-center gap-2">
-          <Image src="/yarn/logo.jpg" alt="" width={32} height={32} className="h-8 w-8 rounded-full ring-1 ring-white/60" />
+          <Image src={media("/yarn/logo.jpg")} alt="" width={32} height={32} className="h-8 w-8 rounded-full ring-1 ring-white/60" />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{brand.instagramHandle}</span>
           <button type="button" onClick={() => setMuted((m) => !m)} className={iconButton} aria-label={muted ? "Unmute" : "Mute"}>
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}

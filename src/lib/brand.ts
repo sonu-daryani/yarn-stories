@@ -32,3 +32,9 @@ const inr = new Intl.NumberFormat("en-IN", {
 export function formatPrice(amount: number): string {
   return inr.format(amount);
 }
+
+/** Public address of the site, used for absolute links in share previews and the sitemap. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://yarn-stories.vercel.app").replace(/\/$/, "");
+
+export const SITE_DESCRIPTION =
+  "Handmade crochet keychains, plushies, accessories, home and car decor, and custom orders from Yarn Stories.";

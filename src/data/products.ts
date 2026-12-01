@@ -1,3 +1,4 @@
+import { media } from "@/lib/media";
 export type Product = {
   id: string;
   name: string;
@@ -37,7 +38,7 @@ export const products: Product[] = [
     price: 349,
     rating: 0,
     reviews: 0,
-    image: "/yarn/keychains.jpg",
+    image: media("/yarn/keychains.jpg"),
     description:
       "A handful of little crochet charms: daisies, evil eyes, strawberries, bows and swiss rolls. Tell us which ones you would like in your set.",
     badge: "bestseller",
@@ -50,8 +51,8 @@ export const products: Product[] = [
     price: 149,
     rating: 0,
     reviews: 0,
-    image: "/yarn/evil-eye.jpg",
-    images: ["/yarn/evil-eye.jpg", "/yarn/keychains.jpg"],
+    image: media("/yarn/evil-eye.jpg"),
+    images: [media("/yarn/evil-eye.jpg"), media("/yarn/keychains.jpg")],
     description:
       "A hand-crocheted evil eye charm in deep blue, white and turquoise for your keys or bag.",
     source: "static",
@@ -63,8 +64,8 @@ export const products: Product[] = [
     price: 129,
     rating: 0,
     reviews: 0,
-    image: "/yarn/daisy.jpg",
-    images: ["/yarn/daisy.jpg", "/yarn/keychains.jpg"],
+    image: media("/yarn/daisy.jpg"),
+    images: [media("/yarn/daisy.jpg"), media("/yarn/keychains.jpg")],
     description:
       "A soft white daisy with a sunny yellow centre, crocheted by hand.",
     source: "static",
@@ -76,8 +77,8 @@ export const products: Product[] = [
     price: 129,
     rating: 0,
     reviews: 0,
-    image: "/yarn/strawberry.jpg",
-    images: ["/yarn/strawberry.jpg", "/yarn/keychains.jpg"],
+    image: media("/yarn/strawberry.jpg"),
+    images: [media("/yarn/strawberry.jpg"), media("/yarn/keychains.jpg")],
     description:
       "A plump red strawberry with tiny stitched seeds.",
     source: "static",
@@ -89,7 +90,7 @@ export const products: Product[] = [
     price: 199,
     rating: 0,
     reviews: 0,
-    image: "/yarn/mushroom.jpg",
+    image: media("/yarn/mushroom.jpg"),
     description:
       "A tiny white friend under a red mushroom cap, ready to hang from your bag.",
     badge: "new",
@@ -102,8 +103,8 @@ export const products: Product[] = [
     price: 499,
     rating: 0,
     reviews: 0,
-    image: "/yarn/penguin.jpg",
-    images: ["/yarn/penguin.jpg", "/yarn/penguin-card.jpg"],
+    image: media("/yarn/penguin.jpg"),
+    images: [media("/yarn/penguin.jpg"), media("/yarn/penguin-card.jpg")],
     description:
       "A soft and cuddly handcrafted penguin. Every stitch tells a story.",
     badge: "bestseller",
@@ -116,7 +117,7 @@ export const products: Product[] = [
     price: 899,
     rating: 0,
     reviews: 0,
-    image: "/yarn/muffler-maroon.jpg",
+    image: media("/yarn/muffler-maroon.jpg"),
     description:
       "A maroon and cream striped muffler with tassels, packed in a Yarn Stories gift box.",
     badge: "new",
@@ -129,8 +130,8 @@ export const products: Product[] = [
     price: 699,
     rating: 0,
     reviews: 0,
-    image: "/yarn/muffler-black.jpg",
-    images: ["/yarn/muffler-black.jpg", "/yarn/muffler-black-card.jpg"],
+    image: media("/yarn/muffler-black.jpg"),
+    images: [media("/yarn/muffler-black.jpg"), media("/yarn/muffler-black-card.jpg")],
     description:
       "A soft, warm muffler in black with a grey fringed end. A thoughtful winter gift.",
     source: "static",
@@ -142,8 +143,8 @@ export const products: Product[] = [
     price: 449,
     rating: 0,
     reviews: 0,
-    image: "/yarn/pouch.jpg",
-    images: ["/yarn/pouch.jpg", "/yarn/pouch-card.jpg"],
+    image: media("/yarn/pouch.jpg"),
+    images: [media("/yarn/pouch.jpg"), media("/yarn/pouch-card.jpg")],
     description:
       "A lavender crochet pouch with a puff-flower detail. Custom sizes available.",
     source: "static",
@@ -155,7 +156,7 @@ export const products: Product[] = [
     price: 99,
     rating: 0,
     reviews: 0,
-    image: "/yarn/scrunchie.jpg",
+    image: media("/yarn/scrunchie.jpg"),
     description:
       "A simple crochet hair tie for everyday wear.",
     source: "static",
@@ -167,8 +168,8 @@ export const products: Product[] = [
     price: 399,
     rating: 0,
     reviews: 0,
-    image: "/yarn/car-hanger.jpg",
-    images: ["/yarn/car-hanger.jpg", "/yarn/car-hanger-full.jpg"],
+    image: media("/yarn/car-hanger.jpg"),
+    images: [media("/yarn/car-hanger.jpg"), media("/yarn/car-hanger-full.jpg")],
     description:
       "A little trailing plant in a crochet pot, made to hang from your rear-view mirror.",
     badge: "bestseller",
@@ -181,8 +182,8 @@ export const products: Product[] = [
     price: 449,
     rating: 0,
     reviews: 0,
-    image: "/yarn/hanging-plants.jpg",
-    images: ["/yarn/hanging-plants.jpg", "/yarn/hanging-plants-wide.jpg"],
+    image: media("/yarn/hanging-plants.jpg"),
+    images: [media("/yarn/hanging-plants.jpg"), media("/yarn/hanging-plants-wide.jpg")],
     description:
       "Evergreen crochet leaves spilling from a woven pot. No watering needed.",
     source: "static",
