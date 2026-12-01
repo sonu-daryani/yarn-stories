@@ -5,10 +5,21 @@ export const brand = {
   instagramHandle: "@yarn_.stories",
   instagramUrl: "https://www.instagram.com/yarn_.stories",
   email: "yarn.stories19@gmail.com",
+  /** Shop WhatsApp number with country code, digits only. */
+  whatsappNumber: "918400375029",
 };
 
-// PLACEHOLDER store policy: confirm these with the shop owner.
-export const FREE_SHIPPING_THRESHOLD = 999;
+/** Opens a WhatsApp chat with the shop, with the message already typed. */
+export function whatsappUrl(message: string): string {
+  return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+// The owner's UPI ID, shown inside the checkout QR (public by design).
+// NEXT_PUBLIC_UPI_ID overrides it, e.g. to use another account while testing.
+export const UPI_ID = (process.env.NEXT_PUBLIC_UPI_ID || "komalsharma19081999-1@okhdfcbank").trim();
+
+// Delivery rule: free from this order value, otherwise a flat fee.
+export const FREE_SHIPPING_THRESHOLD = 1599;
 export const SHIPPING_COST = 79;
 
 const inr = new Intl.NumberFormat("en-IN", {

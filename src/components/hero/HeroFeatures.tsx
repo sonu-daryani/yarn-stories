@@ -12,7 +12,7 @@ const features = [
   { icon: "box" as const, title: "Handmade Crochet", subtitle: "Made with love" },
   { icon: "truck" as const, title: "Gift Ready", subtitle: "Packed with care" },
   { icon: "shield" as const, title: "Custom Orders", subtitle: "Made just for you" },
-  { icon: "headphones" as const, title: "Friendly Help", subtitle: "DM us anytime" },
+  { icon: "headphones" as const, title: "Friendly Help", subtitle: "Chat on WhatsApp" },
 ];
 
 export function HeroFeatures() {

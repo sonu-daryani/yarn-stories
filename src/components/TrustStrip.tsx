@@ -4,12 +4,13 @@ import { Headphones, ShieldCheck, Truck, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { Reveal } from "@/components/motion/Reveal";
 import { staggerContainer, fadeInUp } from "@/lib/motion";
+import { formatPrice, FREE_SHIPPING_THRESHOLD } from "@/lib/brand";
 
 const items = [
   { icon: ShieldCheck, title: "Handmade", subtitle: "One stitch at a time" },
-  { icon: Truck, title: "Free Shipping", subtitle: "On larger orders" },
+  { icon: Truck, title: "Free Delivery", subtitle: `On orders of ${formatPrice(FREE_SHIPPING_THRESHOLD)} or more` },
   { icon: Users, title: "Custom Orders", subtitle: "Your colours, your idea" },
-  { icon: Headphones, title: "Here to Help", subtitle: "Message us on Instagram" },
+  { icon: Headphones, title: "Here to Help", subtitle: "Message us on WhatsApp" },
 ];
 
 export function TrustStrip() {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Sparkles } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { fadeInUp, scaleIn } from "@/lib/motion";
-import { brand } from "@/lib/brand";
+import { whatsappUrl } from "@/lib/brand";
 
 export function DealsBanner() {
   return (
@@ -20,15 +20,15 @@ export function DealsBanner() {
             Dreamed it up? <span className="text-brand-accent">We&apos;ll stitch it.</span>
           </h2>
           <p className="mt-3 max-w-md text-slate-300">
-            Pick your colours, size or character and send us a message on Instagram.
+            Pick your colours, size or character and send us a message on WhatsApp.
           </p>
           <a
-            href={brand.instagramUrl}
+            href={whatsappUrl("Hi Yarn Stories, I would like to place a custom order.")}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 inline-flex rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white uppercase transition-colors hover:bg-brand-primary-dark"
           >
-            Message {brand.instagramHandle}
+            Chat on WhatsApp
           </a>
         </Reveal>
 

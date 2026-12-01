@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Reveal } from "@/components/motion/Reveal";
 import { fadeInUp } from "@/lib/motion";
-import { brand } from "@/lib/brand";
+import { brand, whatsappUrl } from "@/lib/brand";
 
 const footerLinks = {
   Shop: [
@@ -17,6 +17,7 @@ const footerLinks = {
     { label: "Checkout", href: "/checkout" },
   ],
   Contact: [
+    { label: "WhatsApp", href: whatsappUrl("Hi Yarn Stories, I have a question.") },
     { label: "Instagram", href: brand.instagramUrl },
     { label: "Email us", href: `mailto:${brand.email}` },
     { label: "Custom Orders", href: "/#custom" },

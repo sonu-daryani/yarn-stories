@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
-import { brand, formatPrice, FREE_SHIPPING_THRESHOLD } from "@/lib/brand";
+import { whatsappUrl, formatPrice, FREE_SHIPPING_THRESHOLD } from "@/lib/brand";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -25,7 +25,7 @@ const secondaryLinks = [
   { label: "New Arrivals", href: "/shop" },
   { label: "Best Sellers", href: "/#products" },
   { label: "Custom Orders", href: "/#custom" },
-  { label: "Contact Us", href: brand.instagramUrl },
+  { label: "Contact Us", href: whatsappUrl("Hi Yarn Stories, I have a question.") },
 ];
 
 type CategoryItem = { id: string; name: string; icon?: string };
@@ -172,13 +172,13 @@ export function Header() {
     >
       <div className="overflow-hidden bg-brand-ink py-2 text-[11px] font-medium tracking-wide text-white sm:text-center sm:text-xs">
         <div className="flex animate-marquee gap-12 whitespace-nowrap sm:animate-none sm:justify-center">
-          <span>Free Shipping on Orders Above {formatPrice(FREE_SHIPPING_THRESHOLD)}</span>
+          <span>Free Delivery on Orders of {formatPrice(FREE_SHIPPING_THRESHOLD)} or More</span>
           <span>|</span>
           <span>Handmade with Love</span>
           <span className="sm:hidden">|</span>
           <span className="sm:hidden">Custom Orders Welcome</span>
           <span className="sm:hidden" aria-hidden>
-            Free Shipping on Orders Above {formatPrice(FREE_SHIPPING_THRESHOLD)}
+            Free Delivery on Orders of {formatPrice(FREE_SHIPPING_THRESHOLD)} or More
           </span>
           <span className="sm:hidden" aria-hidden>
             |

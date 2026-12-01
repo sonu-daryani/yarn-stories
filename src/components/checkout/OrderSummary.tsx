@@ -81,14 +81,14 @@ export function OrderSummary({ showCheckoutButton = false }: { showCheckoutButto
           <dd className="font-medium text-brand-ink dark:text-slate-100">{formatPrice(subtotal)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-brand-muted">Shipping</dt>
+          <dt className="text-brand-muted">Delivery</dt>
           <dd className="font-medium text-brand-ink dark:text-slate-100">
             {shipping === 0 ? "Free" : formatPrice(shipping)}
           </dd>
         </div>
         {subtotal > 0 && subtotal < SHIPPING_THRESHOLD && (
           <p className="text-xs text-brand-primary">
-            Add {formatPrice(SHIPPING_THRESHOLD - subtotal)} more for free shipping
+            Add {formatPrice(SHIPPING_THRESHOLD - subtotal)} more for free delivery
           </p>
         )}
         <div className="flex justify-between border-t border-slate-100 pt-2 text-base dark:border-[#3b2a24]">

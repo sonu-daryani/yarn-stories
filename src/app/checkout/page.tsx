@@ -16,7 +16,7 @@ import { FormField } from "@/components/FormField";
 import { OrderSummary, useOrderTotals } from "@/components/checkout/OrderSummary";
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
-import { brand } from "@/lib/brand";
+import { PaymentOptions } from "./_components/PaymentOptions";
 
 type Step = "shipping" | "payment" | "done";
 
@@ -26,6 +26,7 @@ export default function CheckoutPage() {
   const { total } = useOrderTotals();
 
   const [step, setStep] = useState<Step>("shipping");
+  const [orderNumber, setOrderNumber] = useState("");
   const [loading, setLoading] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [cjOrderId, setCjOrderId] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function CheckoutPage() {
 
   const handleShippingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setOrderNumber(`YS-${Date.now().toString(36).toUpperCase()}`);
     setStep("payment");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -378,27 +380,13 @@ export default function CheckoutPage() {
                   transition={{ duration: 0.25, ease: "easeOut" }}
                   className="flex flex-col gap-2"
                 >
-                  <h2 className="text-lg font-bold text-brand-ink dark:text-slate-100">Payment</h2>
-                  <p className="text-sm text-brand-muted">
-                    Online payment is not available yet. Send us your cart on Instagram or by email to complete your order.
-                  </p>
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep("shipping")}
-                      className="rounded-lg border border-slate-200 px-6 py-3 text-sm font-medium text-brand-ink dark:border-[#3b2a24] dark:text-slate-100"
-                    >
-                      Back
-                    </button>
-                    <a
-                      href={brand.instagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white uppercase hover:bg-brand-primary-dark"
-                    >
-                      Message {brand.instagramHandle}
-                    </a>
-                  </div>
+                  <PaymentOptions
+                    total={total}
+                    orderNumber={orderNumber}
+                    shipping={shipping}
+                    items={items}
+                    onBack={() => setStep("shipping")}
+                  />
                 </motion.div>
               )}
             </AnimatePresence>

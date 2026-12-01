@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPrice } from "@/lib/brand";
+import { formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from "@/lib/brand";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
@@ -149,7 +149,9 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="mb-4 text-xs text-brand-muted">
-              Shipping calculated at checkout
+              {subtotal >= FREE_SHIPPING_THRESHOLD
+                ? "You get free delivery on this order."
+                : `Delivery ${formatPrice(SHIPPING_COST)}. Add ${formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} more for free delivery.`}
             </p>
             <Link
               href="/checkout"
