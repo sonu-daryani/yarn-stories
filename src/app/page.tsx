@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Header } from "@/components/Header";
+import { JsonLd } from "@/components/JsonLd";
+import { store } from "@/lib/seo";
 import { Hero } from "@/components/hero";
 import { TrustStrip } from "@/components/TrustStrip";
 import { Footer } from "@/components/Footer";
@@ -38,6 +40,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
+      <JsonLd data={store} />
       <Header />
       <main>
         <Hero />

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { brand, formatPrice, SITE_DESCRIPTION } from "@/lib/brand";
 import { PageShell } from "@/components/PageShell";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbs, productSchema } from "@/lib/seo";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { getCatalog, getProductById, pickRelated } from "@/lib/products/catalog";
 
@@ -48,6 +50,16 @@ export default async function ProductPage({
 
   return (
     <PageShell>
+      <JsonLd
+        data={[
+          productSchema(product),
+          breadcrumbs([
+            ["Home", "/"],
+            ["Shop", "/shop"],
+            [product.name, `/product/${product.id}`],
+          ]),
+        ]}
+      />
       <ProductDetail product={product} related={related} />
     </PageShell>
   );

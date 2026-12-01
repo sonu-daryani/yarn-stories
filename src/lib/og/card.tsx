@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -23,7 +24,7 @@ export async function ogCard({
   footer: string;
 }) {
   const [logo, main] = await Promise.all([photo("yarn/logo.jpg"), photo(image)]);
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: 64, background: "#fbf1ea", color: "#4a2f27" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", width: 540 }}>
@@ -44,4 +45,7 @@ export async function ogCard({
     ),
     ogSize
   );
+  // WhatsApp and others skip large previews, so serve a compressed JPEG.
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer())).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": "image/jpeg" } });
 }

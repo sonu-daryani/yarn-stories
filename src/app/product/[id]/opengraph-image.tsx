@@ -4,7 +4,7 @@ import { ogCard, ogSize } from "@/lib/og/card";
 
 export const alt = "Yarn Stories handmade crochet product";
 export const size = ogSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 // Rendered at build time, so the photos do not have to be read on the server later.
 export function generateStaticParams() {
