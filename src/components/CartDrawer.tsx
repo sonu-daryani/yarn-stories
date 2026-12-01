@@ -77,7 +77,7 @@ export function CartDrawer() {
             <ul className="space-y-4">
               {items.map((item) => (
                 <li
-                  key={item.id}
+                  key={item.cuid}
                   className="flex gap-4 rounded-lg border border-slate-100 p-3 dark:border-[#3b2a24]"
                 >
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-brand-surface">
@@ -101,7 +101,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
+                            updateQuantity(item.cuid, item.quantity - 1)
                           }
                           className="p-1.5 hover:text-brand-primary"
                           aria-label="Decrease quantity"
@@ -114,7 +114,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
+                            updateQuantity(item.cuid, item.quantity + 1)
                           }
                           className="p-1.5 hover:text-brand-primary"
                           aria-label="Increase quantity"
@@ -124,7 +124,7 @@ export function CartDrawer() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => removeFromCart(item.cuid)}
                         className="p-1.5 text-brand-muted hover:text-red-500"
                         aria-label="Remove item"
                       >

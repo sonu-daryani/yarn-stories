@@ -1,5 +1,6 @@
 "use client";
 
+import { productPath } from "@/lib/product-url";
 import { media } from "@/lib/media";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,7 +29,7 @@ function Player({ reels, index, onChange, onClose }: PlayerProps) {
   const [paused, setPaused] = useState(false);
 
   const reel = reels[index];
-  const product = products.find((p) => p.id === reel.productId);
+  const product = products.find((p) => p.cuid === reel.productCuid);
   const go = (step: number) => onChange((index + step + reels.length) % reels.length);
 
   const togglePlay = () => {
@@ -175,7 +176,7 @@ function Player({ reels, index, onChange, onClose }: PlayerProps) {
           <p className="px-1 text-sm font-medium text-white">{reel.caption}</p>
           {product && (
             <Link
-              href={`/product/${product.id}`}
+              href={productPath(product)}
               onClick={onClose}
               className="flex items-center gap-3 rounded-2xl bg-white/95 p-2 shadow-lg transition-transform hover:scale-[1.02]"
             >

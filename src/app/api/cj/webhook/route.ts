@@ -8,7 +8,8 @@ import { cjConfig } from "@/lib/cj/config";
  */
 export async function POST(request: NextRequest) {
   const secret = request.headers.get("x-cj-webhook-secret");
-  if (cjConfig.webhookSecret && secret !== cjConfig.webhookSecret) {
+  // Without a configured secret every call is refused.
+  if (!cjConfig.webhookSecret || secret !== cjConfig.webhookSecret) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

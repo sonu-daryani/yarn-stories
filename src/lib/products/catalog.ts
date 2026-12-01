@@ -16,13 +16,13 @@ export async function getCatalog(): Promise<Product[]> {
   return staticProducts;
 }
 
-export async function getProductById(id: string): Promise<Product | null> {
-  const fromStatic = staticProducts.find((p) => p.id === id);
+export async function getProductByCuid(cuid: string): Promise<Product | null> {
+  const fromStatic = staticProducts.find((p) => p.cuid === cuid);
   if (fromStatic) return fromStatic;
 
   if (isCjConfigured()) {
     try {
-      return await fetchCjProductDetail(id);
+      return await fetchCjProductDetail(cuid);
     } catch {
       return null;
     }
@@ -37,7 +37,7 @@ export function pickRelated(
   product: Product,
   limit = 4
 ): Product[] {
-  const others = catalog.filter((p) => p.id !== product.id);
+  const others = catalog.filter((p) => p.cuid !== product.cuid);
   const sameCategory = others.filter((p) => p.category === product.category);
   const rest = others.filter((p) => p.category !== product.category);
   return [...sameCategory, ...rest].slice(0, limit);

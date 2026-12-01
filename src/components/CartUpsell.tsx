@@ -43,7 +43,7 @@ function UpsellTile({ product }: { product: Product }) {
 
 function useUpsellSuggestions(items: CartItem[]) {
   const [suggestions, setSuggestions] = useState<Product[]>([]);
-  const itemIds = items.map((i) => i.id).join(",");
+  const itemIds = items.map((i) => i.cuid).join(",");
 
   useEffect(() => {
     if (items.length === 0) {
@@ -57,9 +57,9 @@ function useUpsellSuggestions(items: CartItem[]) {
       .then((res) => res.json())
       .then((data: { products: Product[] }) => {
         if (cancelled) return;
-        const cartIds = new Set(items.map((i) => i.id));
+        const cartIds = new Set(items.map((i) => i.cuid));
         const cartCategories = new Set(items.map((i) => i.category));
-        const candidates = data.products.filter((p) => !cartIds.has(p.id));
+        const candidates = data.products.filter((p) => !cartIds.has(p.cuid));
         const sameCategory = candidates.filter((p) => cartCategories.has(p.category));
         const rest = candidates.filter((p) => !cartCategories.has(p.category));
         setSuggestions([...sameCategory, ...rest].slice(0, 4));
@@ -89,7 +89,7 @@ export function CartUpsell({ items }: { items: CartItem[] }) {
       </p>
       <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
         {suggestions.map((product) => (
-          <UpsellTile key={product.id} product={product} />
+          <UpsellTile key={product.cuid} product={product} />
         ))}
       </div>
     </div>

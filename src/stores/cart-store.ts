@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Product } from "@/data/products";
+import { legacyProductIds } from "@/data/legacy-ids";
 
 export type CartItem = Product & { quantity: number };
 
@@ -9,8 +10,8 @@ type CartState = {
   isCartOpen: boolean;
   isSearchOpen: boolean;
   addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productCuid: string) => void;
+  updateQuantity: (productCuid: string, quantity: number) => void;
   clearCart: () => void;
   openCart: () => void;
   closeCart: () => void;
@@ -27,10 +28,10 @@ export const useCartStore = create<CartState>()(
 
       addToCart: (product, quantity = 1) =>
         set((state) => {
-          const existing = state.items.find((i) => i.id === product.id);
+          const existing = state.items.find((i) => i.cuid === product.cuid);
           const items = existing
             ? state.items.map((i) =>
-                i.id === product.id
+                i.cuid === product.cuid
                   ? { ...i, quantity: i.quantity + quantity }
                   : i
               )
@@ -38,19 +39,19 @@ export const useCartStore = create<CartState>()(
           return { items, isCartOpen: true };
         }),
 
-      removeFromCart: (productId) =>
+      removeFromCart: (productCuid) =>
         set((state) => ({
-          items: state.items.filter((i) => i.id !== productId),
+          items: state.items.filter((i) => i.cuid !== productCuid),
         })),
 
-      updateQuantity: (productId, quantity) =>
+      updateQuantity: (productCuid, quantity) =>
         set((state) => {
           if (quantity <= 0) {
-            return { items: state.items.filter((i) => i.id !== productId) };
+            return { items: state.items.filter((i) => i.cuid !== productCuid) };
           }
           return {
             items: state.items.map((i) =>
-              i.id === productId ? { ...i, quantity } : i
+              i.cuid === productCuid ? { ...i, quantity } : i
             ),
           };
         }),
@@ -63,6 +64,14 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "yarn-stories-cart",
+      version: 1,
+      // Carts saved before products had a cuid used numeric ids.
+      migrate: (saved) => {
+        const items = ((saved as { items?: (CartItem & { id?: string })[] })?.items ?? [])
+          .map(({ id, ...item }) => ({ ...item, cuid: item.cuid ?? legacyProductIds[id ?? ""] }))
+          .filter((item) => item.cuid);
+        return { items };
+      },
       partialize: (state) => ({ items: state.items }),
     }
   )

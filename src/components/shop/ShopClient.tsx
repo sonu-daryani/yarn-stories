@@ -216,7 +216,7 @@ export function ShopClient({ categoryFromUrl }: { categoryFromUrl: string | null
                     className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
                   >
                     {visible.map((product, i) => (
-                      <ProductCard key={product.id} product={product} eager={i < 4} />
+                      <ProductCard key={product.cuid} product={product} eager={i < 4} />
                     ))}
                   </Reveal>
 

@@ -1,6 +1,7 @@
 import { media } from "@/lib/media";
 export type Product = {
-  id: string;
+  /** Public identifier used in links, the cart and structured data. */
+  cuid: string;
   name: string;
   category: string;
   price: number;
@@ -32,7 +33,7 @@ export const categories = [
 // Ratings stay at 0 until real customer reviews exist; the UI hides them.
 export const products: Product[] = [
   {
-    id: "1",
+    cuid: "z9zgtdh8bq2dw8t5033z2es3",
     name: "Crochet Keychain Assortment",
     category: "keychains",
     price: 349,
@@ -46,7 +47,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "2",
+    cuid: "har7l87gj011l5b0kpxzngqj",
     name: "Evil Eye Keychain",
     category: "keychains",
     price: 149,
@@ -59,7 +60,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "3",
+    cuid: "epzhki57lfsewq6jahmwg7h2",
     name: "Daisy Keychain",
     category: "keychains",
     price: 129,
@@ -72,7 +73,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "4",
+    cuid: "hundcs84lo1o1z2x9jw64bkv",
     name: "Strawberry Keychain",
     category: "keychains",
     price: 129,
@@ -85,7 +86,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "5",
+    cuid: "uebc3phk2rzknxvgbpbpivt6",
     name: "Mushroom Buddy Keychain",
     category: "keychains",
     price: 199,
@@ -99,7 +100,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "6",
+    cuid: "qsqdamzs94hfqb13kcglzesm",
     name: "Crochet Penguin Plushie",
     category: "plushies",
     price: 499,
@@ -113,7 +114,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "7",
+    cuid: "n6ge833gwr2fh1ujf0sojo1s",
     name: "Striped Muffler Gift Box",
     category: "accessories",
     price: 899,
@@ -127,7 +128,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "8",
+    cuid: "z4qe6op760dxa560pkswhila",
     name: "Black & Grey Muffler",
     category: "accessories",
     price: 699,
@@ -140,7 +141,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "9",
+    cuid: "q6ejn6ups2p9th4hguiq2mak",
     name: "Lavender Flower Pouch",
     category: "accessories",
     price: 449,
@@ -153,7 +154,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "10",
+    cuid: "h40o2bolmp92t0kh1n4qb1tz",
     name: "Crochet Scrunchie",
     category: "accessories",
     price: 99,
@@ -166,7 +167,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "11",
+    cuid: "mw46enl538kc0px9zsngjxx9",
     name: "Car Mirror Hanging Plant",
     category: "decor",
     price: 399,
@@ -180,7 +181,7 @@ export const products: Product[] = [
     source: "static",
   },
   {
-    id: "12",
+    cuid: "x8szweqq1mhu7zrdebu6t9nc",
     name: "Hanging Leaf Planter",
     category: "decor",
     price: 449,

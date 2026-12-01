@@ -31,7 +31,7 @@ export function OrderSummary({ showCheckoutButton = false }: { showCheckoutButto
       <h2 className="text-lg font-bold text-brand-ink dark:text-slate-100">Order Summary</h2>
       <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto">
         {items.map((item) => (
-          <li key={item.id} className="flex gap-3">
+          <li key={item.cuid} className="flex gap-3">
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-brand-surface">
               <Image
                 src={item.image}
@@ -51,7 +51,7 @@ export function OrderSummary({ showCheckoutButton = false }: { showCheckoutButto
               <div className="mt-1 flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                  onClick={() => updateQuantity(item.cuid, item.quantity - 1)}
                   className="rounded border border-slate-200 p-0.5 hover:border-brand-primary dark:border-[#4d372f]"
                   aria-label="Decrease"
                 >
@@ -60,7 +60,7 @@ export function OrderSummary({ showCheckoutButton = false }: { showCheckoutButto
                 <span className="text-xs font-medium">{item.quantity}</span>
                 <button
                   type="button"
-                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                  onClick={() => updateQuantity(item.cuid, item.quantity + 1)}
                   className="rounded border border-slate-200 p-0.5 hover:border-brand-primary dark:border-[#4d372f]"
                   aria-label="Increase"
                 >

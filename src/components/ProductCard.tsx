@@ -1,5 +1,6 @@
 "use client";
 
+import { productPath } from "@/lib/product-url";
 import { formatPrice } from "@/lib/brand";
 import Image from "next/image";
 import Link from "next/link";
@@ -63,7 +64,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
       </button>
 
       <div className="relative aspect-square overflow-hidden bg-brand-surface">
-        <Link href={`/product/${product.id}`} className="relative block h-full w-full">
+        <Link href={productPath(product)} className="relative block h-full w-full">
           <Image
             src={product.image}
             alt={product.name}
@@ -76,7 +77,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
 
         <div className="absolute inset-x-0 bottom-0 translate-y-full p-3 transition-transform duration-300 group-hover:translate-y-0">
           <Link
-            href={`/product/${product.id}`}
+            href={productPath(product)}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/95 py-2.5 text-xs font-semibold text-brand-ink shadow-lg backdrop-blur-sm transition-colors hover:bg-white dark:bg-[#2c1f1b]/95 dark:text-slate-100 dark:hover:bg-brand-primary dark:hover:text-white"
           >
             <Eye className="h-3.5 w-3.5" />
@@ -96,7 +97,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
             </span>
           )}
         </div>
-        <Link href={`/product/${product.id}`}>
+        <Link href={productPath(product)}>
           <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-brand-ink transition-colors hover:text-brand-primary dark:text-slate-100">
             {product.name}
           </h3>

@@ -80,7 +80,7 @@ export function SearchModal() {
           </p>
           <ul className="space-y-2">
             {results.map((product) => (
-              <li key={product.id}>
+              <li key={product.cuid}>
                 <button
                   type="button"
                   className="flex w-full items-center gap-4 rounded-lg p-2 text-left transition-colors hover:bg-brand-surface"

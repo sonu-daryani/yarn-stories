@@ -251,7 +251,7 @@ export function ProductDetail({
               className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4"
             >
               {related.map((item) => (
-                <ProductCard key={item.id} product={item} />
+                <ProductCard key={item.cuid} product={item} />
               ))}
             </Reveal>
           </div>

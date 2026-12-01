@@ -38,7 +38,13 @@ export async function PATCH(
         if (a.userId === user.id) a.isDefault = false;
       });
     }
-    d.addresses[idx] = { ...d.addresses[idx], ...body };
+    // Copy only the editable fields, never id or userId.
+    const target = d.addresses[idx];
+    for (const field of ["name", "street", "city", "state", "zip", "country"] as const) {
+      const value = body[field];
+      if (typeof value === "string" && value.length <= 200) target[field] = value;
+    }
+    if (typeof body.isDefault === "boolean") target.isDefault = body.isDefault;
   });
 
   const updated = (await readDb()).addresses.find((a) => a.id === id);

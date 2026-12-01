@@ -134,9 +134,9 @@ export async function seedUserDemoData(userId: string): Promise<void> {
   await writeDb((d) => {
     d.orders.push(...demo);
     d.wishlists[userId] = [
-      { productId: "1", addedAt: new Date().toISOString() },
-      { productId: "4", addedAt: new Date().toISOString() },
-      { productId: "8", addedAt: new Date().toISOString() },
+      { productId: "z9zgtdh8bq2dw8t5033z2es3", addedAt: new Date().toISOString() },
+      { productId: "hundcs84lo1o1z2x9jw64bkv", addedAt: new Date().toISOString() },
+      { productId: "z4qe6op760dxa560pkswhila", addedAt: new Date().toISOString() },
     ];
   });
 }
@@ -158,16 +158,21 @@ export async function writeDb(
   return next;
 }
 
-/** SHA-256 password hashing (mock; replace with bcrypt/argon2 in real apps). */
+/** Salted scrypt: slow to guess, with a different salt for every password. */
 export function hashPassword(plain: string): string {
-  return crypto
-    .createHash("sha256")
-    .update(`${plain}::zencarta-salt`)
-    .digest("hex");
+  const salt = crypto.randomBytes(16).toString("hex");
+  return `scrypt$${salt}$${crypto.scryptSync(plain, salt, 64).toString("hex")}`;
 }
 
 export function verifyPassword(plain: string, hash: string): boolean {
-  return hashPassword(plain) === hash;
+  const [scheme, salt, key] = hash.split("$");
+  const actual =
+    scheme === "scrypt" && salt && key
+      ? crypto.scryptSync(plain, salt, 64).toString("hex")
+      : // Accounts created before scrypt.
+        crypto.createHash("sha256").update(`${plain}::zencarta-salt`).digest("hex");
+  const expected = scheme === "scrypt" ? (key ?? "") : hash;
+  return actual.length === expected.length && crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
 }
 
 export function generateId(): string {

@@ -6,13 +6,14 @@ import { useState, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { safeRedirectPath } from "@/lib/security";
 import { FormField } from "@/components/FormField";
 import { BrandLogo } from "@/components/BrandLogo";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/account";
+  const redirect = safeRedirectPath(searchParams.get("redirect"));
   const { login, register, user, isLoading: authLoading } = useAuth();
   const [mode, setMode] = useState<"signin" | "register">("signin");
 

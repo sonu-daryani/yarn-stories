@@ -1,3 +1,4 @@
+import { rateLimited } from "@/lib/server/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { authenticate } from "@/lib/server/session";
 import { setSessionCookie } from "@/lib/server/session";
@@ -7,6 +8,10 @@ export const dynamic = "force-dynamic";
 type Body = { email?: string; password?: string };
 
 export async function POST(request: NextRequest) {
+  if (rateLimited(request, "login", 10)) {
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+  }
+
   let body: Body;
   try {
     body = (await request.json()) as Body;
@@ -14,10 +19,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const email = body.email?.trim() ?? "";
-  const password = body.password ?? "";
+  const email = typeof body?.email === "string" ? body.email.trim() : "";
+  const password = typeof body?.password === "string" ? body.password : "";
 
-  if (!email || !password) {
+  if (!email || !password || email.length > 254 || password.length > 200) {
     return NextResponse.json(
       { error: "Email and password are required." },
       { status: 400 }

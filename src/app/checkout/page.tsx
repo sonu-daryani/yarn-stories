@@ -82,7 +82,7 @@ export default function CheckoutPage() {
           country: "India",
           countryCode: "IN",
           items: items.map((i) => ({
-            id: i.id,
+            id: i.cuid,
             quantity: i.quantity,
             cjPid: i.cjPid,
             cjVid: i.cjVid,

@@ -1,3 +1,4 @@
+import { rateLimited } from "@/lib/server/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import {
   generateId,
@@ -17,6 +18,10 @@ type Body = {
 };
 
 export async function POST(request: NextRequest) {
+  if (rateLimited(request, "register", 5)) {
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+  }
+
   let body: Body;
   try {
     body = (await request.json()) as Body;
@@ -24,9 +29,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const email = body.email?.trim().toLowerCase() ?? "";
-  const password = body.password ?? "";
-  const name = body.name?.trim() ?? email.split("@")[0];
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body?.password === "string" ? body.password : "";
+  const name = typeof body?.name === "string" ? body.name.trim() : email.split("@")[0];
+  if (email.length > 254 || password.length > 200 || name.length > 100) {
+    return NextResponse.json({ error: "One of the fields is too long." }, { status: 400 });
+  }
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json(

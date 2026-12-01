@@ -8,10 +8,10 @@ export async function resolveCjProductForCart(
     return product;
   }
 
-  const pid = product.cjPid ?? product.id;
+  const pid = product.cjPid ?? product.cuid;
   const res = await fetch(`/api/cj/products/${encodeURIComponent(pid)}`);
   if (!res.ok) return product;
 
   const data = (await res.json()) as { product: Product };
-  return { ...product, ...data.product, id: product.id };
+  return { ...product, ...data.product, cuid: product.cuid };
 }

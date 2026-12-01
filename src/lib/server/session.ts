@@ -14,10 +14,13 @@ const SESSION_TTL_DAYS = 7;
  * signed with SESSION_SECRET. In a real app you'd use a KV/Redis store.
  */
 function getSecret(): string {
-  return (
-    process.env.SESSION_SECRET ??
-    "dev-only-insecure-secret-change-me-in-production"
-  );
+  const secret = process.env.SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    // A known fallback would let anyone forge a session.
+    throw new Error("SESSION_SECRET is not set");
+  }
+  return "dev-only-insecure-secret";
 }
 
 function sign(payload: string): string {
@@ -38,7 +41,9 @@ export function verifySessionToken(token: string): string | null {
   if (parts.length !== 3) return null;
   const [userId, expiryStr, signature] = parts;
   const payload = `${userId}.${expiryStr}`;
-  if (sign(payload) !== signature) return null;
+  const expected = Buffer.from(sign(payload));
+  const given = Buffer.from(signature);
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
   const expiry = Number(expiryStr);
   if (!Number.isFinite(expiry) || Date.now() > expiry) return null;
   return userId;

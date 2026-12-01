@@ -1,3 +1,4 @@
+import { productPath } from "@/lib/product-url";
 import type { Product } from "@/data/products";
 import { brand, SITE_DESCRIPTION, SITE_URL } from "@/lib/brand";
 
@@ -22,11 +23,11 @@ export const productSchema = (product: Product) => ({
   name: product.name,
   description: product.description,
   image: absolute(product.image),
-  sku: `YS-${product.id}`,
+  sku: product.cuid,
   brand: { "@type": "Brand", name: brand.name },
   offers: {
     "@type": "Offer",
-    url: `${SITE_URL}/product/${product.id}`,
+    url: `${SITE_URL}${productPath(product)}`,
     price: product.price,
     priceCurrency: "INR",
   },
@@ -50,6 +51,6 @@ export const itemList = (list: Product[]) => ({
     "@type": "ListItem",
     position: i + 1,
     name: p.name,
-    url: `${SITE_URL}/product/${p.id}`,
+    url: `${SITE_URL}${productPath(p)}`,
   })),
 });

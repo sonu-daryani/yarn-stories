@@ -29,7 +29,7 @@ function mapListItem(item: CjListProduct, defaultVid?: string): Product {
       : undefined;
 
   return {
-    id: item.id,
+    cuid: item.id,
     name: item.nameEn,
     category: slugCategory(item.threeCategoryName || item.twoCategoryName),
     price: retail,
@@ -91,7 +91,7 @@ export async function fetchCjProductDetail(pid: string): Promise<Product> {
   const retail = applyMarkup(Number(cost));
 
   return {
-    id: data.pid,
+    cuid: data.pid,
     name: data.productNameEn,
     category: "general",
     price: retail,

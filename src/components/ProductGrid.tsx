@@ -133,7 +133,7 @@ export function ProductGrid() {
               className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4"
             >
               {visible.map((product: Product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.cuid} product={product} />
               ))}
             </Reveal>
 
