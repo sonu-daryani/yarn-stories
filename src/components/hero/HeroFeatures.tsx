@@ -17,7 +17,7 @@ const features = [
 
 export function HeroFeatures() {
   return (
-    <div className="border-t border-slate-100 bg-white py-8 dark:border-[#3b2a24] dark:bg-[#231815]">
+    <div className="relative border-t border-slate-100 bg-white py-8 dark:border-[#3b2a24] dark:bg-[#231815]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal
           variants={staggerContainer}
