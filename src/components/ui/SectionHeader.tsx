@@ -31,16 +31,16 @@ export function SectionHeader({
     >
       <div className={centered ? "mx-auto sm:mx-0" : ""}>
         {eyebrow && (
-          <span className="text-xs font-semibold tracking-widest text-zencarta-green uppercase">
+          <span className="text-xs font-semibold tracking-widest text-brand-primary uppercase">
             {eyebrow}
           </span>
         )}
-        <h2 className="mt-2 text-3xl font-bold text-zencarta-navy sm:text-4xl dark:text-slate-100">
+        <h2 className="mt-2 text-3xl font-bold text-brand-ink sm:text-4xl dark:text-slate-100">
           {title}
         </h2>
         {description && (
           <p
-            className={`mt-3 max-w-xl text-zencarta-muted ${
+            className={`mt-3 max-w-xl text-brand-muted ${
               centered ? "mx-auto sm:mx-0" : ""
             }`}
           >
@@ -52,7 +52,7 @@ export function SectionHeader({
       {action && (
         <Link
           href={action.href}
-          className="group mx-auto flex shrink-0 items-center gap-1.5 text-sm font-semibold text-zencarta-green sm:mx-0"
+          className="group mx-auto flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-primary sm:mx-0"
         >
           {action.label}
           <span className="transition-transform group-hover:translate-x-0.5">→</span>

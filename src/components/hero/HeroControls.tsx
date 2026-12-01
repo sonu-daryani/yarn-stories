@@ -32,7 +32,7 @@ export function HeroControls({
             className="group relative h-1 flex-1 overflow-hidden rounded-full bg-white/20"
           >
             <span
-              className={`absolute inset-0 rounded-full bg-zencarta-green-light transition-opacity ${
+              className={`absolute inset-0 rounded-full bg-brand-accent transition-opacity ${
                 selected === i ? "opacity-100" : "opacity-0 group-hover:opacity-40"
               }`}
             />

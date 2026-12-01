@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ZencartaLogo } from "@/components/ZencartaLogo";
+import { BrandLogo } from "@/components/BrandLogo";
+import { brand, formatPrice, FREE_SHIPPING_THRESHOLD } from "@/lib/brand";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -17,15 +18,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
 import { useCatalogStore } from "@/stores/catalog-store";
 
-const shopLinks = ["All Products", "Best Sellers", "Gift Cards", "Clearance"];
+const shopLinks = ["All Products", "Best Sellers"];
 
 const secondaryLinks = [
   { label: "Home", href: "/" },
   { label: "New Arrivals", href: "/shop" },
   { label: "Best Sellers", href: "/#products" },
-  { label: "Deals", href: "/#deals" },
-  { label: "Track Order", href: "#" },
-  { label: "Contact Us", href: "#" },
+  { label: "Custom Orders", href: "/#custom" },
+  { label: "Contact Us", href: brand.instagramUrl },
 ];
 
 type CategoryItem = { id: string; name: string; icon?: string };
@@ -49,7 +49,7 @@ function NavDropdown({
     >
       <button
         type="button"
-        className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-zencarta-navy transition-colors hover:text-zencarta-green dark:text-slate-100"
+        className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:text-brand-primary dark:text-slate-100"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
@@ -65,13 +65,13 @@ function NavDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute left-0 top-full z-50 mt-1 min-w-[180px] rounded-lg border border-slate-100 bg-white py-2 shadow-lg dark:border-[#1f3524] dark:bg-[#0e1c12]"
+            className="absolute left-0 top-full z-50 mt-1 min-w-[180px] rounded-lg border border-slate-100 bg-white py-2 shadow-lg dark:border-[#3b2a24] dark:bg-[#231815]"
           >
             {items.map((item) => (
               <Link
                 key={item}
                 href={href ? href(item) : "#products"}
-                className="block px-4 py-2 text-sm text-zencarta-navy transition-colors hover:bg-zencarta-surface hover:text-zencarta-green dark:text-slate-100"
+                className="block px-4 py-2 text-sm text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary dark:text-slate-100"
                 onClick={() => setOpen(false)}
               >
                 {item}
@@ -95,7 +95,7 @@ function CategoryMenu({ categories }: { categories: CategoryItem[] }) {
     >
       <button
         type="button"
-        className="flex items-center gap-2 rounded-md bg-zencarta-green px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zencarta-green-dark"
+        className="flex items-center gap-2 rounded-md bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
@@ -112,13 +112,13 @@ function CategoryMenu({ categories }: { categories: CategoryItem[] }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-lg border border-slate-100 bg-white py-2 shadow-lg dark:border-[#1f3524] dark:bg-[#0e1c12]"
+            className="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-lg border border-slate-100 bg-white py-2 shadow-lg dark:border-[#3b2a24] dark:bg-[#231815]"
           >
             {categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/shop?category=${cat.id}`}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-zencarta-navy transition-colors hover:bg-zencarta-surface hover:text-zencarta-green dark:text-slate-100"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary dark:text-slate-100"
                 onClick={() => setOpen(false)}
               >
                 {cat.icon && <span>{cat.icon}</span>}
@@ -170,41 +170,41 @@ export function Header() {
           : "shadow-none"
       }`}
     >
-      <div className="overflow-hidden bg-zencarta-navy py-2 text-[11px] font-medium tracking-wide text-white sm:text-center sm:text-xs">
+      <div className="overflow-hidden bg-brand-ink py-2 text-[11px] font-medium tracking-wide text-white sm:text-center sm:text-xs">
         <div className="flex animate-marquee gap-12 whitespace-nowrap sm:animate-none sm:justify-center">
-          <span>Free Shipping on Orders Above $75</span>
+          <span>Free Shipping on Orders Above {formatPrice(FREE_SHIPPING_THRESHOLD)}</span>
           <span>|</span>
-          <span>7 Days Easy Returns</span>
+          <span>Handmade with Love</span>
           <span className="sm:hidden">|</span>
-          <span className="sm:hidden">Secure Checkout</span>
+          <span className="sm:hidden">Custom Orders Welcome</span>
           <span className="sm:hidden" aria-hidden>
-            Free Shipping on Orders Above $75
+            Free Shipping on Orders Above {formatPrice(FREE_SHIPPING_THRESHOLD)}
           </span>
           <span className="sm:hidden" aria-hidden>
             |
           </span>
           <span className="sm:hidden" aria-hidden>
-            7 Days Easy Returns
+            Handmade with Love
           </span>
         </div>
       </div>
 
-      <div className="glass-card border-b border-slate-100 dark:border-[#1f3524]">
+      <div className="glass-card border-b border-slate-100 dark:border-[#3b2a24]">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
-          <ZencartaLogo variant="auto" />
+          <BrandLogo />
 
           <button
             type="button"
             onClick={openSearch}
-            className="hidden flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white text-left text-sm text-zencarta-muted transition-colors hover:border-zencarta-green md:flex dark:border-[#1f3524] dark:bg-[#0e1c12]"
+            className="hidden flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white text-left text-sm text-brand-muted transition-colors hover:border-brand-primary md:flex dark:border-[#3b2a24] dark:bg-[#231815]"
             aria-label="Search for products"
           >
             <span className="flex-1 truncate px-4 py-2.5">Search for products…</span>
-            <span className="flex shrink-0 items-center gap-1 border-x border-slate-200 px-3 py-2.5 dark:border-[#1f3524]">
+            <span className="flex shrink-0 items-center gap-1 border-x border-slate-200 px-3 py-2.5 dark:border-[#3b2a24]">
               All Categories
               <ChevronDown className="h-3.5 w-3.5" />
             </span>
-            <span className="flex shrink-0 items-center justify-center rounded-r-lg bg-zencarta-green px-4 py-2.5 text-white">
+            <span className="flex shrink-0 items-center justify-center rounded-r-lg bg-brand-primary px-4 py-2.5 text-white">
               <Search className="h-4 w-4" />
             </span>
           </button>
@@ -213,14 +213,14 @@ export function Header() {
             <button
               type="button"
               onClick={openSearch}
-              className="rounded-full p-2 text-zencarta-navy transition-colors hover:bg-zencarta-surface hover:text-zencarta-green md:hidden dark:text-slate-100"
+              className="rounded-full p-2 text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary md:hidden dark:text-slate-100"
               aria-label="Search"
             >
               <Search className="h-5 w-5" />
             </button>
             <Link
               href={accountHref}
-              className="hidden flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-zencarta-navy transition-colors hover:bg-zencarta-surface hover:text-zencarta-green sm:flex dark:text-slate-100"
+              className="hidden flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary sm:flex dark:text-slate-100"
               aria-label={user ? "My account" : "Sign in"}
             >
               <User className="h-5 w-5" />
@@ -228,7 +228,7 @@ export function Header() {
             </Link>
             <Link
               href="/account"
-              className="hidden flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-zencarta-navy transition-colors hover:bg-zencarta-surface hover:text-zencarta-green sm:flex dark:text-slate-100"
+              className="hidden flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary sm:flex dark:text-slate-100"
               aria-label="Wishlist"
             >
               <Heart className="h-5 w-5" />
@@ -237,7 +237,7 @@ export function Header() {
             <button
               type="button"
               onClick={openCart}
-              className="relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-zencarta-navy transition-colors hover:bg-zencarta-surface hover:text-zencarta-green dark:text-slate-100"
+              className="relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-brand-ink transition-colors hover:bg-brand-surface hover:text-brand-primary dark:text-slate-100"
               aria-label={`Shopping cart, ${itemCount} items`}
             >
               <span className="relative">
@@ -250,7 +250,7 @@ export function Header() {
                       animate={{ scale: 1 }}
                       exit={{ scale: 0 }}
                       transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                      className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zencarta-green text-[9px] font-bold text-white"
+                      className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-brand-primary text-[9px] font-bold text-white"
                     >
                       {itemCount > 9 ? "9+" : itemCount}
                     </motion.span>
@@ -261,7 +261,7 @@ export function Header() {
             </button>
             <button
               type="button"
-              className="rounded-full p-2 text-zencarta-navy lg:hidden dark:text-slate-100"
+              className="rounded-full p-2 text-brand-ink lg:hidden dark:text-slate-100"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
             >
@@ -271,7 +271,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="hidden border-b border-slate-100 bg-white lg:block dark:border-[#1f3524] dark:bg-[#0e1c12]">
+      <div className="hidden border-b border-slate-100 bg-white lg:block dark:border-[#3b2a24] dark:bg-[#231815]">
         <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 py-1.5 lg:px-8">
           <CategoryMenu categories={categories} />
           <nav className="flex items-center gap-1">
@@ -279,7 +279,7 @@ export function Header() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="px-3 py-2 text-sm font-medium text-zencarta-navy transition-colors hover:text-zencarta-green dark:text-slate-100"
+                className="px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:text-brand-primary dark:text-slate-100"
               >
                 {link.label}
               </Link>
@@ -289,7 +289,7 @@ export function Header() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="px-3 py-2 text-sm font-medium text-zencarta-navy transition-colors hover:text-zencarta-green dark:text-slate-100"
+                className="px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:text-brand-primary dark:text-slate-100"
               >
                 {link.label}
               </Link>
@@ -314,16 +314,16 @@ export function Header() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              className="fixed right-0 top-0 z-50 flex h-full w-full max-w-xs flex-col overflow-y-auto bg-white shadow-2xl lg:hidden dark:bg-[#0e1c12]"
+              className="fixed right-0 top-0 z-50 flex h-full w-full max-w-xs flex-col overflow-y-auto bg-white shadow-2xl lg:hidden dark:bg-[#231815]"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 dark:border-[#1f3524]">
-                <span className="text-lg font-bold text-zencarta-navy dark:text-slate-100">
+              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 dark:border-[#3b2a24]">
+                <span className="text-lg font-bold text-brand-ink dark:text-slate-100">
                   Menu
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-full p-2 hover:bg-zencarta-surface"
+                  className="rounded-full p-2 hover:bg-brand-surface"
                   aria-label="Close menu"
                 >
                   <X className="h-5 w-5" />
@@ -332,33 +332,33 @@ export function Header() {
               <div className="flex flex-col gap-1 px-4 py-4">
                 <Link
                   href="/shop"
-                  className="rounded-xl px-3 py-3 text-sm font-semibold text-zencarta-navy transition-colors hover:bg-zencarta-surface dark:text-slate-100"
+                  className="rounded-xl px-3 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-surface dark:text-slate-100"
                   onClick={() => setMobileOpen(false)}
                 >
                   Shop All
                 </Link>
-                <p className="px-3 pt-2 text-[11px] font-bold tracking-wider text-zencarta-muted uppercase">
+                <p className="px-3 pt-2 text-[11px] font-bold tracking-wider text-brand-muted uppercase">
                   Categories
                 </p>
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
                     href={`/shop?category=${cat.id}`}
-                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-zencarta-navy transition-colors hover:bg-zencarta-surface dark:text-slate-100"
+                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-surface dark:text-slate-100"
                     onClick={() => setMobileOpen(false)}
                   >
                     {cat.icon && <span className="mr-2">{cat.icon}</span>}
                     {cat.name}
                   </Link>
                 ))}
-                <p className="mt-2 px-3 pt-2 text-[11px] font-bold tracking-wider text-zencarta-muted uppercase">
+                <p className="mt-2 px-3 pt-2 text-[11px] font-bold tracking-wider text-brand-muted uppercase">
                   More
                 </p>
                 {secondaryLinks.map((link) => (
                   <Link
                     key={link.label}
                     href={link.href}
-                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-zencarta-navy transition-colors hover:bg-zencarta-surface dark:text-slate-100"
+                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-surface dark:text-slate-100"
                     onClick={() => setMobileOpen(false)}
                   >
                     {link.label}
@@ -366,7 +366,7 @@ export function Header() {
                 ))}
                 <Link
                   href={accountHref}
-                  className="mt-2 rounded-xl bg-zencarta-green px-3 py-3 text-center text-sm font-semibold text-white"
+                  className="mt-2 rounded-xl bg-brand-primary px-3 py-3 text-center text-sm font-semibold text-white"
                   onClick={() => setMobileOpen(false)}
                 >
                   {user ? "My Account" : "Sign In"}

@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     isDefault?: boolean;
   };
 
-  const { name, street, city, state, zip, country = "United States", isDefault = false } = body;
+  const { name, street, city, state, zip, country = "India", isDefault = false } = body;
 
   if (!name || !street || !city || !state || !zip) {
     return NextResponse.json({ error: "name, street, city, state, and zip are required" }, { status: 400 });

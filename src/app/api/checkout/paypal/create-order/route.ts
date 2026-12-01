@@ -21,7 +21,7 @@ async function getPayPalToken(): Promise<string> {
 }
 
 export async function POST(req: NextRequest) {
-  const { amount, currency = "USD", orderNumber } = (await req.json()) as {
+  const { amount, currency = "INR", orderNumber } = (await req.json()) as {
     amount: number;
     currency?: string;
     orderNumber: string;

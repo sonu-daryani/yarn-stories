@@ -9,15 +9,15 @@ import { fadeInUp, staggerContainer } from "@/lib/motion";
 const icons = { box: Box, truck: Truck, shield: Shield, headphones: Headphones };
 
 const features = [
-  { icon: "box" as const, title: "Top Quality", subtitle: "Premium Products" },
-  { icon: "truck" as const, title: "Fast Shipping", subtitle: "Across the USA" },
-  { icon: "shield" as const, title: "Secure Payments", subtitle: "100% Protected" },
-  { icon: "headphones" as const, title: "24/7 Support", subtitle: "We're Here to Help" },
+  { icon: "box" as const, title: "Handmade Crochet", subtitle: "Made with love" },
+  { icon: "truck" as const, title: "Gift Ready", subtitle: "Packed with care" },
+  { icon: "shield" as const, title: "Custom Orders", subtitle: "Made just for you" },
+  { icon: "headphones" as const, title: "Friendly Help", subtitle: "DM us anytime" },
 ];
 
 export function HeroFeatures() {
   return (
-    <div className="border-t border-slate-100 bg-white py-8 dark:border-[#1f3524] dark:bg-[#0e1c12]">
+    <div className="border-t border-slate-100 bg-white py-8 dark:border-[#3b2a24] dark:bg-[#231815]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal
           variants={staggerContainer}

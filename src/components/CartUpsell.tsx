@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/brand";
 import Image from "next/image";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -11,16 +12,16 @@ function UpsellTile({ product }: { product: Product }) {
   const { add, adding, added } = useAddToCart(product);
 
   return (
-    <div className="flex w-36 shrink-0 flex-col rounded-lg border border-slate-100 p-2 dark:border-[#1f3524]">
-      <div className="relative aspect-square overflow-hidden rounded-md bg-zencarta-surface">
+    <div className="flex w-36 shrink-0 flex-col rounded-lg border border-slate-100 p-2 dark:border-[#3b2a24]">
+      <div className="relative aspect-square overflow-hidden rounded-md bg-brand-surface">
         <Image src={product.image} alt={product.name} fill className="object-cover" sizes="144px" />
       </div>
-      <p className="mt-2 line-clamp-2 text-xs font-medium text-zencarta-navy dark:text-slate-100">
+      <p className="mt-2 line-clamp-2 text-xs font-medium text-brand-ink dark:text-slate-100">
         {product.name}
       </p>
       <div className="mt-auto flex items-center justify-between pt-2">
-        <span className="text-xs font-bold text-zencarta-green">
-          ${product.price.toFixed(2)}
+        <span className="text-xs font-bold text-brand-primary">
+          {formatPrice(product.price)}
         </span>
         <button
           type="button"
@@ -28,8 +29,8 @@ function UpsellTile({ product }: { product: Product }) {
           disabled={adding}
           className={`rounded-full p-1.5 transition-colors disabled:opacity-60 ${
             added
-              ? "bg-zencarta-navy text-white"
-              : "bg-zencarta-green text-white hover:bg-zencarta-green-dark"
+              ? "bg-brand-ink text-white"
+              : "bg-brand-primary text-white hover:bg-brand-primary-dark"
           }`}
           aria-label={`Add ${product.name} to cart`}
         >
@@ -82,8 +83,8 @@ export function CartUpsell({ items }: { items: CartItem[] }) {
   if (suggestions.length === 0) return null;
 
   return (
-    <div className="border-t border-slate-100 px-5 py-4 dark:border-[#1f3524]">
-      <p className="text-xs font-semibold tracking-wide text-zencarta-muted uppercase">
+    <div className="border-t border-slate-100 px-5 py-4 dark:border-[#3b2a24]">
+      <p className="text-xs font-semibold tracking-wide text-brand-muted uppercase">
         You may also like
       </p>
       <div className="mt-3 flex gap-3 overflow-x-auto pb-1">

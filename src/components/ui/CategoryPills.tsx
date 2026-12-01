@@ -20,8 +20,8 @@ export function CategoryPills({
   const pillClass = (active: boolean) =>
     `${pad} shrink-0 rounded-full border font-semibold transition-all ${
       active
-        ? "border-zencarta-green bg-zencarta-green text-white shadow-md shadow-zencarta-green/20"
-        : "border-slate-200 text-zencarta-navy hover:border-zencarta-green hover:text-zencarta-green dark:border-[#1f3524] dark:text-slate-100"
+        ? "border-brand-primary bg-brand-primary text-white shadow-md shadow-brand-primary/20"
+        : "border-slate-200 text-brand-ink hover:border-brand-primary hover:text-brand-primary dark:border-[#3b2a24] dark:text-slate-100"
     }`;
 
   return (

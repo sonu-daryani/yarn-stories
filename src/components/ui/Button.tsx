@@ -5,13 +5,13 @@ type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-zencarta-green text-white shadow-lg shadow-zencarta-green/25 hover:bg-zencarta-green-dark",
+    "bg-brand-primary text-white shadow-lg shadow-brand-primary/25 hover:bg-brand-primary-dark",
   secondary:
-    "border-2 border-zencarta-green bg-white text-zencarta-green hover:bg-zencarta-green/5 dark:bg-[#16281b]",
+    "border-2 border-brand-primary bg-white text-brand-primary hover:bg-brand-primary/5 dark:bg-[#2c1f1b]",
   outline:
-    "border border-slate-200 text-zencarta-navy hover:border-zencarta-green hover:text-zencarta-green dark:border-[#1f3524] dark:text-slate-100",
+    "border border-slate-200 text-brand-ink hover:border-brand-primary hover:text-brand-primary dark:border-[#3b2a24] dark:text-slate-100",
   ghost:
-    "text-zencarta-navy hover:bg-zencarta-surface dark:text-slate-100",
+    "text-brand-ink hover:bg-brand-surface dark:text-slate-100",
 };
 
 type ButtonProps = {

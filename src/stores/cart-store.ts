@@ -62,7 +62,7 @@ export const useCartStore = create<CartState>()(
       closeSearch: () => set({ isSearchOpen: false }),
     }),
     {
-      name: "zencarta-cart",
+      name: "yarn-stories-cart",
       partialize: (state) => ({ items: state.items }),
     }
   )

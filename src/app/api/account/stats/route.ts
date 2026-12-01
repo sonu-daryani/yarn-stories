@@ -13,10 +13,10 @@ export async function GET() {
   const db = await readDb();
   const userOrders = db.orders.filter((o) => o.userId === user.id);
   const wishlist = db.wishlists[user.id] ?? [];
-  // 10 points per $1 of completed order value, capped per order.
+  // 1 point per ₹10 of completed order value, capped per order.
   const rewardPoints = userOrders
     .filter((o) => o.status === "Delivered")
-    .reduce((sum, o) => sum + Math.min(Math.floor(o.total * 10), 5000), 0);
+    .reduce((sum, o) => sum + Math.min(Math.floor(o.total / 10), 5000), 0);
 
   return NextResponse.json({
     totalOrders: userOrders.length,

@@ -23,8 +23,8 @@ export function HeroSlidePanel({ slide }: HeroSlidePanelProps) {
       className="flex h-full flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16"
     >
       <motion.div variants={fadeInUp} className="mb-4 flex items-center gap-3">
-        <span className="h-px w-10 bg-zencarta-green-light/80" aria-hidden />
-        <span className="text-[11px] font-bold tracking-[0.2em] text-zencarta-green-light uppercase">
+        <span className="h-px w-10 bg-brand-accent/80" aria-hidden />
+        <span className="text-[11px] font-bold tracking-[0.2em] text-brand-accent uppercase">
           {slide.eyebrow}
         </span>
       </motion.div>
@@ -34,7 +34,7 @@ export function HeroSlidePanel({ slide }: HeroSlidePanelProps) {
         className="max-w-xl text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.25rem]"
       >
         {slide.title}{" "}
-        <span className="bg-gradient-to-r from-zencarta-green-light to-emerald-300 bg-clip-text text-transparent">
+        <span className="bg-gradient-to-r from-brand-accent to-rose-200 bg-clip-text text-transparent">
           {slide.highlight}
         </span>
       </motion.h1>
@@ -114,18 +114,19 @@ export function HeroSlideVisual({ slide, isActive, priority }: HeroSlideVisualPr
             src={slide.image}
             alt={slide.imageAlt}
             fill
-            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             className="object-cover object-center"
             sizes="(max-width: 1024px) 80vw, 460px"
           />
         </div>
 
-        <div className="absolute -bottom-3 -left-3 rounded-2xl bg-white px-4 py-3 shadow-xl dark:bg-[#16281b]">
-          <p className="text-[10px] font-semibold tracking-wider text-zencarta-muted uppercase">
-            Trending Now
+        <div className="absolute -bottom-3 -left-3 rounded-2xl bg-white px-4 py-3 shadow-xl dark:bg-[#2c1f1b]">
+          <p className="text-[10px] font-semibold tracking-wider text-brand-muted uppercase">
+            Handmade with love
           </p>
-          <p className="text-sm font-bold text-zencarta-navy dark:text-slate-100">
-            Free shipping over $75
+          <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
+            Custom orders welcome
           </p>
         </div>
       </motion.div>

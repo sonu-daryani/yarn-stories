@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/brand";
 import {
   Elements,
   PaymentElement,
@@ -17,8 +18,8 @@ const stripePromise = loadStripe(
 const appearance: StripeElementsOptions["appearance"] = {
   theme: "stripe",
   variables: {
-    colorPrimary: "#22c55e",
-    colorText: "#1a2332",
+    colorPrimary: "#b25a5e",
+    colorText: "#4a2f27",
     colorDanger: "#ef4444",
     fontFamily: "Inter, system-ui, sans-serif",
     borderRadius: "8px",
@@ -26,8 +27,8 @@ const appearance: StripeElementsOptions["appearance"] = {
   },
   rules: {
     ".Input": { border: "1px solid #e2e8f0", boxShadow: "none" },
-    ".Input:focus": { border: "1px solid #22c55e", boxShadow: "none" },
-    ".Label": { color: "#1a2332", fontWeight: "500" },
+    ".Input:focus": { border: "1px solid #b25a5e", boxShadow: "none" },
+    ".Label": { color: "#4a2f27", fontWeight: "500" },
   },
 };
 
@@ -83,21 +84,21 @@ function StripeForm({
         <button
           type="button"
           onClick={onBack}
-          className="rounded-lg border border-slate-200 px-6 py-3 text-sm font-medium text-zencarta-navy hover:bg-zencarta-surface dark:border-[#1f3524] dark:text-slate-100"
+          className="rounded-lg border border-slate-200 px-6 py-3 text-sm font-medium text-brand-ink hover:bg-brand-surface dark:border-[#3b2a24] dark:text-slate-100"
         >
           Back
         </button>
         <button
           type="submit"
           disabled={!stripe || loading}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-zencarta-green py-3.5 text-sm font-semibold text-white uppercase transition-colors hover:bg-zencarta-green-dark disabled:opacity-60 sm:flex-none sm:px-10"
+          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5 text-sm font-semibold text-white uppercase transition-colors hover:bg-brand-primary-dark disabled:opacity-60 sm:flex-none sm:px-10"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Lock className="h-4 w-4" />
           )}
-          Pay ${total.toFixed(2)}
+          Pay {formatPrice(total)}
         </button>
       </div>
     </form>
@@ -120,7 +121,7 @@ export function StripePayment({
   if (!clientSecret) {
     return (
       <div className="flex items-center justify-center py-10">
-        <Loader2 className="h-6 w-6 animate-spin text-zencarta-green" />
+        <Loader2 className="h-6 w-6 animate-spin text-brand-primary" />
       </div>
     );
   }

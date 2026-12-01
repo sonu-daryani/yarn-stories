@@ -6,7 +6,7 @@ import {
   verifyPassword,
 } from "./db";
 
-const SESSION_COOKIE = "zencarta_session";
+const SESSION_COOKIE = "yarn_stories_session";
 const SESSION_TTL_DAYS = 7;
 
 /**

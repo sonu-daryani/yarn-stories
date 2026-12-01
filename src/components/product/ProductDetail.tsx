@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/brand";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -33,21 +34,21 @@ export function ProductDetail({
     );
 
   return (
-    <div className="bg-zencarta-surface py-8 sm:py-12">
+    <div className="bg-brand-surface py-8 sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center gap-1.5 text-xs text-zencarta-muted">
-          <Link href="/" className="hover:text-zencarta-green">
+        <nav className="flex items-center gap-1.5 text-xs text-brand-muted">
+          <Link href="/" className="hover:text-brand-primary">
             Home
           </Link>
           <ChevronRight className="h-3 w-3" />
           <span className="capitalize">{product.category}</span>
           <ChevronRight className="h-3 w-3" />
-          <span className="line-clamp-1 text-zencarta-navy dark:text-slate-100">
+          <span className="line-clamp-1 text-brand-ink dark:text-slate-100">
             {product.name}
           </span>
         </nav>
 
-        <div className="mt-6 grid gap-8 rounded-2xl bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2 lg:gap-12 dark:bg-[#0e1c12]">
+        <div className="mt-6 grid gap-8 rounded-2xl bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2 lg:gap-12 dark:bg-[#231815]">
           <ImageGallery
             images={images}
             alt={product.name}
@@ -58,42 +59,44 @@ export function ProductDetail({
           <Reveal variants={staggerContainer} className="flex flex-col">
             <motion.p
               variants={fadeInUp}
-              className="text-xs font-semibold tracking-wide text-zencarta-green uppercase"
+              className="text-xs font-semibold tracking-wide text-brand-primary uppercase"
             >
               {product.category}
             </motion.p>
             <motion.h1
               variants={fadeInUp}
-              className="mt-2 text-2xl font-bold text-zencarta-navy sm:text-3xl dark:text-slate-100"
+              className="mt-2 text-2xl font-bold text-brand-ink sm:text-3xl dark:text-slate-100"
             >
               {product.name}
             </motion.h1>
 
-            <motion.div
-              variants={fadeInUp}
-              className="mt-3 flex items-center gap-2"
-            >
-              <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span className="text-sm font-medium text-zencarta-navy dark:text-slate-100">
-                  {product.rating}
+            {product.reviews > 0 && (
+              <motion.div
+                variants={fadeInUp}
+                className="mt-3 flex items-center gap-2"
+              >
+                <div className="flex items-center gap-1">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  <span className="text-sm font-medium text-brand-ink dark:text-slate-100">
+                    {product.rating}
+                  </span>
+                </div>
+                <span className="text-sm text-brand-muted">
+                  ({product.reviews} reviews)
                 </span>
-              </div>
-              <span className="text-sm text-zencarta-muted">
-                ({product.reviews} reviews)
-              </span>
-            </motion.div>
+              </motion.div>
+            )}
 
             <motion.div
               variants={fadeInUp}
               className="mt-5 flex items-baseline gap-3"
             >
-              <span className="text-3xl font-bold text-zencarta-navy dark:text-slate-100">
-                ${product.price.toFixed(2)}
+              <span className="text-3xl font-bold text-brand-ink dark:text-slate-100">
+                {formatPrice(product.price)}
               </span>
               {product.originalPrice && (
-                <span className="text-lg text-zencarta-muted line-through">
-                  ${product.originalPrice.toFixed(2)}
+                <span className="text-lg text-brand-muted line-through">
+                  {formatPrice(product.originalPrice)}
                 </span>
               )}
             </motion.div>
@@ -101,18 +104,18 @@ export function ProductDetail({
             {product.description && (
               <motion.p
                 variants={fadeInUp}
-                className="mt-5 max-w-prose text-sm leading-relaxed text-zencarta-muted"
+                className="mt-5 max-w-prose text-sm leading-relaxed text-brand-muted"
               >
                 {product.description}
               </motion.p>
             )}
 
             <motion.div variants={fadeInUp} className="mt-8 flex items-center gap-3">
-              <div className="flex items-center rounded-lg border border-slate-200 dark:border-[#2a4530]">
+              <div className="flex items-center rounded-lg border border-slate-200 dark:border-[#4d372f]">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="p-3 text-zencarta-navy hover:text-zencarta-green dark:text-slate-100"
+                  className="p-3 text-brand-ink hover:text-brand-primary dark:text-slate-100"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="h-4 w-4" />
@@ -124,7 +127,7 @@ export function ProductDetail({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="block w-8 text-center text-sm font-semibold text-zencarta-navy dark:text-slate-100"
+                    className="block w-8 text-center text-sm font-semibold text-brand-ink dark:text-slate-100"
                   >
                     {quantity}
                   </motion.span>
@@ -132,7 +135,7 @@ export function ProductDetail({
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="p-3 text-zencarta-navy hover:text-zencarta-green dark:text-slate-100"
+                  className="p-3 text-brand-ink hover:text-brand-primary dark:text-slate-100"
                   aria-label="Increase quantity"
                 >
                   <Plus className="h-4 w-4" />
@@ -146,8 +149,8 @@ export function ProductDetail({
                 whileTap={{ scale: 0.98 }}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold uppercase transition-colors disabled:opacity-60 ${
                   added
-                    ? "bg-zencarta-navy text-white"
-                    : "bg-zencarta-green text-white hover:bg-zencarta-green-dark"
+                    ? "bg-brand-ink text-white"
+                    : "bg-brand-primary text-white hover:bg-brand-primary-dark"
                 }`}
               >
                 <AnimatePresence mode="wait" initial={false}>
@@ -174,7 +177,7 @@ export function ProductDetail({
               <button
                 type="button"
                 onClick={() => setLiked((v) => !v)}
-                className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-red-200 dark:border-[#2a4530] dark:hover:border-red-900/50"
+                className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-red-200 dark:border-[#4d372f] dark:hover:border-red-900/50"
                 aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
               >
                 <motion.span
@@ -183,7 +186,7 @@ export function ProductDetail({
                   className="block"
                 >
                   <Heart
-                    className={`h-4 w-4 ${liked ? "fill-red-500 text-red-500" : "text-zencarta-muted"}`}
+                    className={`h-4 w-4 ${liked ? "fill-red-500 text-red-500" : "text-brand-muted"}`}
                   />
                 </motion.span>
               </button>
@@ -191,24 +194,27 @@ export function ProductDetail({
           </Reveal>
         </div>
 
-        <div className="mt-10 rounded-2xl bg-white p-4 shadow-sm sm:p-6 dark:bg-[#0e1c12]">
-          <div className="flex gap-6 border-b border-slate-100 dark:border-[#1f3524]">
-            {(["description", "reviews"] as const).map((t) => (
+        <div className="mt-10 rounded-2xl bg-white p-4 shadow-sm sm:p-6 dark:bg-[#231815]">
+          <div className="flex gap-6 border-b border-slate-100 dark:border-[#3b2a24]">
+            {(product.reviews > 0
+              ? (["description", "reviews"] as const)
+              : (["description"] as const)
+            ).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
                 className={`relative pb-3 text-sm font-semibold transition-colors ${
                   tab === t
-                    ? "text-zencarta-green"
-                    : "text-zencarta-muted hover:text-zencarta-navy dark:hover:text-slate-100"
+                    ? "text-brand-primary"
+                    : "text-brand-muted hover:text-brand-ink dark:hover:text-slate-100"
                 }`}
               >
                 {t === "description" ? "Description" : `Reviews (${product.reviews})`}
                 {tab === t && (
                   <motion.span
                     layoutId="product-tab-underline"
-                    className="absolute inset-x-0 -bottom-px h-0.5 bg-zencarta-green"
+                    className="absolute inset-x-0 -bottom-px h-0.5 bg-brand-primary"
                   />
                 )}
               </button>
@@ -225,7 +231,7 @@ export function ProductDetail({
               className="pt-6"
             >
               {tab === "description" ? (
-                <p className="max-w-prose text-sm leading-relaxed text-zencarta-muted">
+                <p className="max-w-prose text-sm leading-relaxed text-brand-muted">
                   {product.description ?? "No description available for this product yet."}
                 </p>
               ) : (
@@ -237,7 +243,7 @@ export function ProductDetail({
 
         {related.length > 0 && (
           <div className="mt-14">
-            <h2 className="text-xl font-bold text-zencarta-navy sm:text-2xl dark:text-slate-100">
+            <h2 className="text-xl font-bold text-brand-ink sm:text-2xl dark:text-slate-100">
               You may also like
             </h2>
             <Reveal

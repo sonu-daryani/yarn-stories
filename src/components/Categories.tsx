@@ -44,18 +44,18 @@ export function Categories() {
   };
 
   return (
-    <section className="gradient-mesh bg-zencarta-surface py-16 sm:py-20">
+    <section className="gradient-mesh bg-brand-surface py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Browse"
           title="Shop by Category"
-          description="Find exactly what you need across our curated collections"
+          description="Little handmade things for you and your favourite people"
           action={{ label: "View All", href: "/shop" }}
         />
 
         {categoriesLoading ? (
           <div className="mt-10 flex justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-zencarta-green" />
+            <Loader2 className="h-8 w-8 animate-spin text-brand-primary" />
           </div>
         ) : (
           <div className="relative mt-10">
@@ -63,7 +63,7 @@ export function Categories() {
               <button
                 type="button"
                 onClick={() => scroll("left")}
-                className="absolute -left-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-slate-200 bg-white p-2 shadow-md transition-colors hover:border-zencarta-green hover:text-zencarta-green sm:flex dark:border-[#2a4530] dark:bg-[#16281b] dark:text-slate-100"
+                className="absolute -left-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-slate-200 bg-white p-2 shadow-md transition-colors hover:border-brand-primary hover:text-brand-primary sm:flex dark:border-[#4d372f] dark:bg-[#2c1f1b] dark:text-slate-100"
                 aria-label="Scroll categories left"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -73,7 +73,7 @@ export function Categories() {
               <button
                 type="button"
                 onClick={() => scroll("right")}
-                className="absolute -right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-slate-200 bg-white p-2 shadow-md transition-colors hover:border-zencarta-green hover:text-zencarta-green sm:flex dark:border-[#2a4530] dark:bg-[#16281b] dark:text-slate-100"
+                className="absolute -right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-slate-200 bg-white p-2 shadow-md transition-colors hover:border-brand-primary hover:text-brand-primary sm:flex dark:border-[#4d372f] dark:bg-[#2c1f1b] dark:text-slate-100"
                 aria-label="Scroll categories right"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -83,7 +83,7 @@ export function Categories() {
             <Reveal variants={staggerContainer}>
               <div
                 ref={scrollRef}
-                className="scroll-snap-x no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6"
+                className="scroll-snap-x no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
               >
                 {categories.map((cat) => (
                   <motion.div
@@ -93,17 +93,17 @@ export function Categories() {
                   >
                     <Link
                       href={`/shop?category=${cat.id}`}
-                      className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-zencarta-green/40 hover:shadow-lg hover:shadow-zencarta-green/10 dark:border-[#1f3524] dark:bg-[#16281b]"
+                      className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-primary/40 hover:shadow-lg hover:shadow-brand-primary/10 dark:border-[#3b2a24] dark:bg-[#2c1f1b]"
                     >
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zencarta-green/10 text-3xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-zencarta-green/15">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-primary/10 text-3xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-brand-primary/15">
                         {cat.icon}
                       </span>
-                      <span className="mt-3 text-center text-sm font-semibold text-zencarta-navy dark:text-slate-100">
+                      <span className="mt-3 text-center text-sm font-semibold text-brand-ink dark:text-slate-100">
                         {cat.name}
                       </span>
                       {typeof cat.count === "number" && (
-                        <span className="mt-1 rounded-full bg-zencarta-surface px-2 py-0.5 text-[11px] font-medium text-zencarta-muted transition-colors group-hover:bg-zencarta-green/10 group-hover:text-zencarta-green">
-                          {cat.count} items
+                        <span className="mt-1 rounded-full bg-brand-surface px-2 py-0.5 text-[11px] font-medium text-brand-muted transition-colors group-hover:bg-brand-primary/10 group-hover:text-brand-primary">
+                          {cat.count} {cat.count === 1 ? "item" : "items"}
                         </span>
                       )}
                     </Link>

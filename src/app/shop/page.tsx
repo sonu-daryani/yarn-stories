@@ -23,7 +23,7 @@ import {
 } from "@/components/shop/ShopFilters";
 
 const PAGE_SIZE = 12;
-const MAX_PRICE = 500;
+const MAX_PRICE = 1000;
 
 type SortOption = "featured" | "price-low" | "price-high" | "rating";
 
@@ -112,25 +112,25 @@ function ShopPageContent() {
 
   return (
     <PageShell>
-      <div className="bg-zencarta-surface py-10 sm:py-14">
+      <div className="bg-brand-surface py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav className="mb-6 flex items-center gap-1.5 text-sm text-zencarta-muted">
-            <Link href="/" className="hover:text-zencarta-green">
+          <nav className="mb-6 flex items-center gap-1.5 text-sm text-brand-muted">
+            <Link href="/" className="hover:text-brand-primary">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-medium text-zencarta-navy dark:text-slate-100">Shop</span>
+            <span className="font-medium text-brand-ink dark:text-slate-100">Shop</span>
           </nav>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="text-xs font-semibold tracking-widest text-zencarta-green uppercase">
+              <span className="text-xs font-semibold tracking-widest text-brand-primary uppercase">
                 {catalogSource === "cj" ? "CJ Dropshipping" : "Full Catalog"}
               </span>
-              <h1 className="mt-2 text-3xl font-bold text-zencarta-navy sm:text-4xl dark:text-slate-100">
+              <h1 className="mt-2 text-3xl font-bold text-brand-ink sm:text-4xl dark:text-slate-100">
                 All Products
               </h1>
-              <p className="mt-2 text-sm text-zencarta-muted">
+              <p className="mt-2 text-sm text-brand-muted">
                 {loading
                   ? "Loading products…"
                   : sorted.length === 0
@@ -143,17 +143,17 @@ function ShopPageContent() {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-zencarta-navy transition-colors hover:border-zencarta-green lg:hidden dark:border-[#1f3524] dark:text-slate-100"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand-primary lg:hidden dark:border-[#3b2a24] dark:text-slate-100"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
                 {activeCount > 0 && (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zencarta-green text-[10px] font-bold text-white">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-primary text-[10px] font-bold text-white">
                     {activeCount}
                   </span>
                 )}
               </button>
-              <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-zencarta-navy dark:border-[#1f3524] dark:bg-[#0e1c12] dark:text-slate-100">
+              <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-brand-ink dark:border-[#3b2a24] dark:bg-[#231815] dark:text-slate-100">
                 Sort by
                 <select
                   value={sort}
@@ -164,26 +164,26 @@ function ShopPageContent() {
                   <option value="featured">Popularity</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Top Rated</option>
+                  
                 </select>
               </label>
             </div>
           </div>
 
           <div className="relative mt-6 max-w-md">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zencarta-muted" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted" />
             <input
               type="text"
               value={filters.search}
               onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
               placeholder="Search products…"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-zencarta-navy shadow-sm outline-none transition-all focus:border-zencarta-green focus:ring-2 focus:ring-zencarta-green/20 dark:border-[#1f3524] dark:bg-[#0e1c12] dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-brand-ink shadow-sm outline-none transition-all focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 dark:border-[#3b2a24] dark:bg-[#231815] dark:text-slate-100"
             />
           </div>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-[#1f3524] dark:bg-[#0e1c12]">
+              <div className="sticky top-24 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-[#3b2a24] dark:bg-[#231815]">
                 <ShopFiltersSidebar
                   categories={categories}
                   filters={filters}
@@ -201,13 +201,13 @@ function ShopPageContent() {
                   className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
                 />
               ) : sorted.length === 0 ? (
-                <div className="rounded-xl border border-slate-100 bg-white p-10 text-center text-sm text-zencarta-muted shadow-sm dark:border-[#1f3524] dark:bg-[#0e1c12]">
+                <div className="rounded-xl border border-slate-100 bg-white p-10 text-center text-sm text-brand-muted shadow-sm dark:border-[#3b2a24] dark:bg-[#231815]">
                   No products match your filters.
                   {activeCount > 0 && (
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className="ml-2 font-semibold text-zencarta-green hover:underline"
+                      className="ml-2 font-semibold text-brand-primary hover:underline"
                     >
                       Clear filters
                     </button>
@@ -219,8 +219,8 @@ function ShopPageContent() {
                     variants={staggerContainer}
                     className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
                   >
-                    {visible.map((product) => (
-                      <ProductCard key={product.id} product={product} />
+                    {visible.map((product, i) => (
+                      <ProductCard key={product.id} product={product} eager={i < 4} />
                     ))}
                   </Reveal>
 
@@ -230,7 +230,7 @@ function ShopPageContent() {
                         type="button"
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                         disabled={page === 1}
-                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-zencarta-navy transition-colors hover:border-zencarta-green disabled:opacity-40 dark:border-[#1f3524] dark:text-slate-100"
+                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand-primary disabled:opacity-40 dark:border-[#3b2a24] dark:text-slate-100"
                         aria-label="Previous page"
                       >
                         <ChevronRight className="h-4 w-4 rotate-180" />
@@ -242,8 +242,8 @@ function ShopPageContent() {
                           onClick={() => setPage(i + 1)}
                           className={`h-9 w-9 rounded-lg text-sm font-medium transition-colors ${
                             page === i + 1
-                              ? "bg-zencarta-green text-white"
-                              : "text-zencarta-navy hover:bg-white dark:text-slate-100"
+                              ? "bg-brand-primary text-white"
+                              : "text-brand-ink hover:bg-white dark:text-slate-100 dark:hover:bg-[#2c1f1b]"
                           }`}
                         >
                           {i + 1}
@@ -253,7 +253,7 @@ function ShopPageContent() {
                         type="button"
                         onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
                         disabled={page === pageCount}
-                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-zencarta-navy transition-colors hover:border-zencarta-green disabled:opacity-40 dark:border-[#1f3524] dark:text-slate-100"
+                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand-primary disabled:opacity-40 dark:border-[#3b2a24] dark:text-slate-100"
                         aria-label="Next page"
                       >
                         <ChevronRight className="h-4 w-4" />
@@ -283,18 +283,18 @@ function ShopPageContent() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              className="fixed left-0 top-0 z-50 flex h-full w-full max-w-xs flex-col bg-white p-5 shadow-2xl lg:hidden dark:bg-[#0e1c12]"
+              className="fixed left-0 top-0 z-50 flex h-full w-full max-w-xs flex-col bg-white p-5 shadow-2xl lg:hidden dark:bg-[#231815]"
               role="dialog"
               aria-label="Filters"
             >
               <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-zencarta-navy dark:text-slate-100">
+                <h2 className="text-lg font-bold text-brand-ink dark:text-slate-100">
                   Filters
                 </h2>
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="rounded-full p-2 hover:bg-zencarta-surface"
+                  className="rounded-full p-2 hover:bg-brand-surface"
                   aria-label="Close filters"
                 >
                   <X className="h-5 w-5" />
@@ -320,7 +320,7 @@ function ShopPageContent() {
 function ShopPageFallback() {
   return (
     <PageShell>
-      <div className="bg-zencarta-surface py-10 sm:py-14">
+      <div className="bg-brand-surface py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProductSkeletonGrid
             count={12}

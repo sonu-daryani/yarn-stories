@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f3417;
-  --zencarta-navy: #0f3417;
-  --zencarta-navy-light: #1c5730;
-  --zencarta-green: #0f7a00;
-  --zencarta-green-dark: #0b5c00;
-  --zencarta-green-light: #c8ff00;
-  --zencarta-muted: #64748b;
-  --zencarta-surface: #f3faf1;
+  --background: #fffaf6;
+  --foreground: #4a2f27;
+  --brand-ink: #4a2f27;
+  --brand-ink-light: #6b463b;
+  --brand-primary: #b25a5e;
+  --brand-primary-dark: #94464b;
+  --brand-primary-text: #b25a5e;
+  --brand-accent: #f2c4bd;
+  --brand-muted: #80665d;
+  --brand-surface: #fbf1ea;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a130d;
-    --foreground: #e6ece4;
-    --zencarta-muted: #96a89b;
-    --zencarta-surface: #101c14;
+    --background: #1a110e;
+    --foreground: #f3e8e2;
+    --brand-muted: #bda39a;
+    /* Lighter rose for text; buttons keep the darker fill behind white labels */
+    --brand-primary-text: #e29a9e;
+    --brand-surface: #211713;
     color-scheme: dark;
   }
 }
@@ -26,18 +29,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-zencarta-navy: var(--zencarta-navy);
-  --color-zencarta-navy-light: var(--zencarta-navy-light);
-  --color-zencarta-green: var(--zencarta-green);
-  --color-zencarta-green-dark: var(--zencarta-green-dark);
-  --color-zencarta-green-light: var(--zencarta-green-light);
-  --color-zencarta-muted: var(--zencarta-muted);
-  --color-zencarta-surface: var(--zencarta-surface);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-ink-light: var(--brand-ink-light);
+  --color-brand-primary: var(--brand-primary);
+  --text-color-brand-primary: var(--brand-primary-text);
+  --color-brand-primary-dark: var(--brand-primary-dark);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-surface: var(--brand-surface);
   --font-sans: var(--font-inter);
+  --font-display: var(--font-playfair);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+h1,
+h2 {
+  font-family: var(--font-playfair), Georgia, serif;
 }
 
 body {
@@ -134,12 +144,13 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--zencarta-green) 25%, transparent);
-  color: var(--zencarta-navy);
+  /* Solid fill with white text stays readable on light, dark and brown surfaces. */
+  background: var(--brand-primary);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--zencarta-green);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
 
@@ -151,8 +162,8 @@ body {
 
 .gradient-mesh {
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--zencarta-green) 12%, transparent), transparent),
-    radial-gradient(ellipse 60% 40% at 90% 10%, color-mix(in srgb, var(--zencarta-green-light) 8%, transparent), transparent);
+    radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--brand-primary) 12%, transparent), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 10%, color-mix(in srgb, var(--brand-accent) 8%, transparent), transparent);
 }
 
 .scroll-snap-x {
@@ -179,7 +190,7 @@ input[type="range"] {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--zencarta-green) 15%, #e2e8f0);
+  background: color-mix(in srgb, var(--brand-primary) 15%, #e2e8f0);
   cursor: pointer;
 }
 
@@ -189,9 +200,9 @@ input[type="range"]::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--zencarta-green);
+  background: var(--brand-primary);
   border: 2px solid white;
-  box-shadow: 0 2px 6px rgba(15, 122, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(178, 90, 94, 0.35);
   transition: transform 0.15s ease;
 }
 
@@ -203,7 +214,7 @@ input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--zencarta-green);
+  background: var(--brand-primary);
   border: 2px solid white;
   box-shadow: 0 2px 6px rgba(15, 122, 0, 0.35);
 }

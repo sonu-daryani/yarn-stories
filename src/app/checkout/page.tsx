@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ZencartaLogo } from "@/components/ZencartaLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -16,8 +16,7 @@ import { FormField } from "@/components/FormField";
 import { OrderSummary, useOrderTotals } from "@/components/checkout/OrderSummary";
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
-import { PayPalPayment } from "./_components/PayPalPayment";
-import { StripePayment } from "./_components/StripePayment";
+import { brand } from "@/lib/brand";
 
 type Step = "shipping" | "payment" | "done";
 
@@ -61,7 +60,7 @@ export default function CheckoutPage() {
     setLoading(true);
     setOrderError("");
 
-    const orderNumber = `ZC-${Date.now()}`;
+    const orderNumber = `YS-${Date.now()}`;
     const customerName =
       `${shipping.firstName} ${shipping.lastName}`.trim() || "Customer";
 
@@ -78,8 +77,8 @@ export default function CheckoutPage() {
           city: shipping.city,
           state: shipping.state,
           zip: shipping.zip,
-          country: "United States",
-          countryCode: "US",
+          country: "India",
+          countryCode: "IN",
           items: items.map((i) => ({
             id: i.id,
             quantity: i.quantity,
@@ -123,15 +122,15 @@ export default function CheckoutPage() {
       <PageShell>
         <div className="mx-auto max-w-lg px-4 py-24 text-center">
           <Truck className="mx-auto h-16 w-16 text-slate-200 dark:text-slate-700" />
-          <h1 className="mt-4 text-2xl font-bold text-zencarta-navy dark:text-slate-100">
+          <h1 className="mt-4 text-2xl font-bold text-brand-ink dark:text-slate-100">
             Nothing to checkout
           </h1>
-          <p className="mt-2 text-zencarta-muted">
+          <p className="mt-2 text-brand-muted">
             Add items to your cart before checking out.
           </p>
           <Link
             href="/#products"
-            className="mt-6 inline-block rounded-lg bg-zencarta-green px-6 py-3 text-sm font-semibold text-white uppercase hover:bg-zencarta-green-dark"
+            className="mt-6 inline-block rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white uppercase hover:bg-brand-primary-dark"
           >
             Shop Now
           </Link>
@@ -154,17 +153,17 @@ export default function CheckoutPage() {
             animate={{ scale: 1, rotate: 0 }}
             transition={{ delay: 0.1, type: "spring", stiffness: 260, damping: 18 }}
           >
-            <CheckCircle className="mx-auto h-16 w-16 text-zencarta-green" />
+            <CheckCircle className="mx-auto h-16 w-16 text-brand-primary" />
           </motion.div>
-          <h1 className="mt-4 text-2xl font-bold text-zencarta-navy dark:text-slate-100">
+          <h1 className="mt-4 text-2xl font-bold text-brand-ink dark:text-slate-100">
             Order placed!
           </h1>
-          <p className="mt-2 text-zencarta-muted">
-            Thank you for shopping with Zencarta. A confirmation email was sent to{" "}
+          <p className="mt-2 text-brand-muted">
+            Thank you for shopping with Yarn Stories. A confirmation email was sent to{" "}
             {shipping.email || user?.email}.
           </p>
           {cjOrderId && (
-            <p className="mt-3 text-sm font-medium text-zencarta-navy dark:text-slate-100">
+            <p className="mt-3 text-sm font-medium text-brand-ink dark:text-slate-100">
               CJ Order ID: {cjOrderId}
             </p>
           )}
@@ -173,7 +172,7 @@ export default function CheckoutPage() {
               href={cjPayUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-block text-sm font-semibold text-zencarta-green hover:underline"
+              className="mt-4 inline-block text-sm font-semibold text-brand-primary hover:underline"
             >
               Complete payment on CJ →
             </a>
@@ -181,13 +180,13 @@ export default function CheckoutPage() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/account"
-              className="rounded-lg bg-zencarta-green px-6 py-3 text-sm font-semibold text-white uppercase hover:bg-zencarta-green-dark"
+              className="rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white uppercase hover:bg-brand-primary-dark"
             >
               View Account
             </Link>
             <Link
               href="/#products"
-              className="rounded-lg border-2 border-zencarta-green px-6 py-3 text-sm font-semibold text-zencarta-green uppercase hover:bg-zencarta-green/5"
+              className="rounded-lg border-2 border-brand-primary px-6 py-3 text-sm font-semibold text-brand-primary uppercase hover:bg-brand-primary/5"
             >
               Continue Shopping
             </Link>
@@ -204,15 +203,15 @@ export default function CheckoutPage() {
 
   return (
     <PageShell>
-      <div className="bg-zencarta-surface py-10 sm:py-14">
+      <div className="bg-brand-surface py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-zencarta-navy dark:text-slate-100">Checkout</h1>
+          <h1 className="text-3xl font-bold text-brand-ink dark:text-slate-100">Checkout</h1>
           {!user && (
-            <p className="mt-2 text-sm text-zencarta-muted">
+            <p className="mt-2 text-sm text-brand-muted">
               Already have an account?{" "}
               <Link
                 href="/login?redirect=/checkout"
-                className="font-semibold text-zencarta-green hover:underline"
+                className="font-semibold text-brand-primary hover:underline"
               >
                 Sign in
               </Link>{" "}
@@ -231,23 +230,23 @@ export default function CheckoutPage() {
                     transition={{ type: "spring", stiffness: 400, damping: 24 }}
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-colors ${
                       filled
-                        ? "bg-zencarta-green text-white"
-                        : "bg-slate-200 text-zencarta-muted dark:bg-[#16281b]"
+                        ? "bg-brand-primary text-white"
+                        : "bg-slate-200 text-brand-muted dark:bg-[#2c1f1b]"
                     }`}
                   >
                     {i + 1}
                   </motion.div>
                   <span
                     className={`hidden text-sm font-medium sm:block ${
-                      step === s.id ? "text-zencarta-navy dark:text-slate-100" : "text-zencarta-muted"
+                      step === s.id ? "text-brand-ink dark:text-slate-100" : "text-brand-muted"
                     }`}
                   >
                     {s.label}
                   </span>
                   {i < steps.length - 1 && (
-                    <div className="relative mx-2 hidden h-px w-12 overflow-hidden bg-slate-200 sm:block dark:bg-[#16281b]">
+                    <div className="relative mx-2 hidden h-px w-12 overflow-hidden bg-slate-200 sm:block dark:bg-[#2c1f1b]">
                       <motion.div
-                        className="absolute inset-y-0 left-0 bg-zencarta-green"
+                        className="absolute inset-y-0 left-0 bg-brand-primary"
                         animate={{ width: step === "payment" ? "100%" : "0%" }}
                         transition={{ duration: 0.35, ease: "easeOut" }}
                       />
@@ -269,10 +268,10 @@ export default function CheckoutPage() {
                   exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.25, ease: "easeOut" }}
                   onSubmit={handleShippingSubmit}
-                  className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8 dark:border-[#1f3524] dark:bg-[#0e1c12]"
+                  className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8 dark:border-[#3b2a24] dark:bg-[#231815]"
                 >
-                  <h2 className="flex items-center gap-2 text-lg font-bold text-zencarta-navy dark:text-slate-100">
-                    <MapPin className="h-5 w-5 text-zencarta-green" />
+                  <h2 className="flex items-center gap-2 text-lg font-bold text-brand-ink dark:text-slate-100">
+                    <MapPin className="h-5 w-5 text-brand-primary" />
                     Shipping address
                   </h2>
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -353,7 +352,7 @@ export default function CheckoutPage() {
                       autoComplete="address-level1"
                     />
                     <FormField
-                      label="ZIP code"
+                      label="PIN code"
                       id="zip"
                       value={shipping.zip}
                       onChange={(v) => setShipping((s) => ({ ...s, zip: v }))}
@@ -363,7 +362,7 @@ export default function CheckoutPage() {
                   </div>
                   <button
                     type="submit"
-                    className="mt-8 w-full rounded-lg bg-zencarta-green py-3.5 text-sm font-semibold text-white uppercase transition-colors hover:bg-zencarta-green-dark sm:w-auto sm:px-10"
+                    className="mt-8 w-full rounded-lg bg-brand-primary py-3.5 text-sm font-semibold text-white uppercase transition-colors hover:bg-brand-primary-dark sm:w-auto sm:px-10"
                   >
                     Continue to Payment
                   </button>
@@ -379,20 +378,27 @@ export default function CheckoutPage() {
                   transition={{ duration: 0.25, ease: "easeOut" }}
                   className="flex flex-col gap-2"
                 >
-                    <PayPalPayment total={0} orderNumber={""} onSuccess={function (paypalOrderId: string): void {
-                    throw new Error("Function not implemented.");
-                  } } onError={function (msg: string): void {
-                    throw new Error("Function not implemented.");
-                  } } onBack={function (): void {
-                    throw new Error("Function not implemented.");
-                  } } />
-                    <StripePayment clientSecret={null} total={0} onSuccess={function (paymentIntentId: string): void {
-                    throw new Error("Function not implemented.");
-                  } } onError={function (msg: string): void {
-                    throw new Error("Function not implemented.");
-                  } } onBack={function (): void {
-                    throw new Error("Function not implemented.");
-                  } } />
+                  <h2 className="text-lg font-bold text-brand-ink dark:text-slate-100">Payment</h2>
+                  <p className="text-sm text-brand-muted">
+                    Online payment is not available yet. Send us your cart on Instagram or by email to complete your order.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setStep("shipping")}
+                      className="rounded-lg border border-slate-200 px-6 py-3 text-sm font-medium text-brand-ink dark:border-[#3b2a24] dark:text-slate-100"
+                    >
+                      Back
+                    </button>
+                    <a
+                      href={brand.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white uppercase hover:bg-brand-primary-dark"
+                    >
+                      Message {brand.instagramHandle}
+                    </a>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -400,12 +406,12 @@ export default function CheckoutPage() {
 
             <div className="lg:col-span-2">
               <OrderSummary />
-              <div className="mt-4 flex items-center gap-3 rounded-lg border border-slate-100 bg-white p-4 dark:border-[#1f3524] dark:bg-[#0e1c12]">
+              <div className="mt-4 flex items-center gap-3 rounded-lg border border-slate-100 bg-white p-4 dark:border-[#3b2a24] dark:bg-[#231815]">
                 <div className="origin-left scale-75 opacity-90">
-                  <ZencartaLogo variant="auto" showTagline={false} href={false} />
+                  <BrandLogo href={false} />
                 </div>
-                <p className="text-xs text-zencarta-muted">
-                  Secure checkout · 100% protected · 30-day easy returns
+                <p className="text-xs text-brand-muted">
+                  Handmade to order · Custom requests welcome
                 </p>
               </div>
             </div>

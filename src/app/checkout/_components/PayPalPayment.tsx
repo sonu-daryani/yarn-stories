@@ -21,7 +21,7 @@ export function PayPalPayment({
       <PayPalScriptProvider
         options={{
           clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
-          currency: "USD",
+          currency: "INR",
           intent: "capture",
         }}
       >
@@ -57,7 +57,7 @@ export function PayPalPayment({
       <button
         type="button"
         onClick={onBack}
-        className="w-full rounded-lg border border-slate-200 py-3 text-sm font-medium text-zencarta-navy hover:bg-zencarta-surface dark:border-[#1f3524] dark:text-slate-100"
+        className="w-full rounded-lg border border-slate-200 py-3 text-sm font-medium text-brand-ink hover:bg-brand-surface dark:border-[#3b2a24] dark:text-slate-100"
       >
         Back to shipping
       </button>

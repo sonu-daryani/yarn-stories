@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/brand";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
@@ -35,19 +36,19 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 340, damping: 34 }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl dark:bg-[#0e1c12]"
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl dark:bg-[#231815]"
             role="dialog"
             aria-label="Shopping cart"
           >
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-[#1f3524]">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-zencarta-navy dark:text-slate-100">
-            <ShoppingBag className="h-5 w-5 text-zencarta-green" />
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-[#3b2a24]">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-brand-ink dark:text-slate-100">
+            <ShoppingBag className="h-5 w-5 text-brand-primary" />
             Your Cart ({items.length})
           </h2>
           <button
             type="button"
             onClick={closeCart}
-            className="rounded-full p-2 hover:bg-zencarta-surface"
+            className="rounded-full p-2 hover:bg-brand-surface"
             aria-label="Close cart"
           >
             <X className="h-5 w-5" />
@@ -58,16 +59,16 @@ export function CartDrawer() {
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <ShoppingBag className="h-16 w-16 text-slate-200 dark:text-slate-700" />
-              <p className="mt-4 font-medium text-zencarta-navy dark:text-slate-100">
+              <p className="mt-4 font-medium text-brand-ink dark:text-slate-100">
                 Your cart is empty
               </p>
-              <p className="mt-1 text-sm text-zencarta-muted">
+              <p className="mt-1 text-sm text-brand-muted">
                 Add items to get started
               </p>
               <button
                 type="button"
                 onClick={closeCart}
-                className="mt-6 rounded-lg bg-zencarta-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-zencarta-green-dark"
+                className="mt-6 rounded-lg bg-brand-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-dark"
               >
                 Continue Shopping
               </button>
@@ -77,9 +78,9 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex gap-4 rounded-lg border border-slate-100 p-3 dark:border-[#1f3524]"
+                  className="flex gap-4 rounded-lg border border-slate-100 p-3 dark:border-[#3b2a24]"
                 >
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-zencarta-surface">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-brand-surface">
                     <Image
                       src={item.image}
                       alt={item.name}
@@ -89,20 +90,20 @@ export function CartDrawer() {
                     />
                   </div>
                   <div className="flex flex-1 flex-col">
-                    <p className="line-clamp-2 text-sm font-semibold text-zencarta-navy dark:text-slate-100">
+                    <p className="line-clamp-2 text-sm font-semibold text-brand-ink dark:text-slate-100">
                       {item.name}
                     </p>
-                    <p className="mt-1 text-sm font-bold text-zencarta-green">
-                      ${item.price.toFixed(2)}
+                    <p className="mt-1 text-sm font-bold text-brand-primary">
+                      {formatPrice(item.price)}
                     </p>
                     <div className="mt-auto flex items-center justify-between">
-                      <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2a4530]">
+                      <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#4d372f]">
                         <button
                           type="button"
                           onClick={() =>
                             updateQuantity(item.id, item.quantity - 1)
                           }
-                          className="p-1.5 hover:text-zencarta-green"
+                          className="p-1.5 hover:text-brand-primary"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -115,7 +116,7 @@ export function CartDrawer() {
                           onClick={() =>
                             updateQuantity(item.id, item.quantity + 1)
                           }
-                          className="p-1.5 hover:text-zencarta-green"
+                          className="p-1.5 hover:text-brand-primary"
                           aria-label="Increase quantity"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -124,7 +125,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.id)}
-                        className="p-1.5 text-zencarta-muted hover:text-red-500"
+                        className="p-1.5 text-brand-muted hover:text-red-500"
                         aria-label="Remove item"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -140,27 +141,27 @@ export function CartDrawer() {
         {items.length > 0 && <CartUpsell items={items} />}
 
         {items.length > 0 && (
-          <div className="border-t border-slate-100 p-5 dark:border-[#1f3524]">
+          <div className="border-t border-slate-100 p-5 dark:border-[#3b2a24]">
             <div className="mb-4 flex justify-between text-sm">
-              <span className="text-zencarta-muted">Subtotal</span>
-              <span className="text-lg font-bold text-zencarta-navy dark:text-slate-100">
-                ${subtotal.toFixed(2)}
+              <span className="text-brand-muted">Subtotal</span>
+              <span className="text-lg font-bold text-brand-ink dark:text-slate-100">
+                {formatPrice(subtotal)}
               </span>
             </div>
-            <p className="mb-4 text-xs text-zencarta-muted">
-              Shipping and taxes calculated at checkout
+            <p className="mb-4 text-xs text-brand-muted">
+              Shipping calculated at checkout
             </p>
             <Link
               href="/checkout"
               onClick={closeCart}
-              className="block w-full rounded-lg bg-zencarta-green py-3.5 text-center text-sm font-semibold text-white uppercase transition-colors hover:bg-zencarta-green-dark"
+              className="block w-full rounded-lg bg-brand-primary py-3.5 text-center text-sm font-semibold text-white uppercase transition-colors hover:bg-brand-primary-dark"
             >
               Checkout
             </Link>
             <button
               type="button"
               onClick={clearCart}
-              className="mt-2 w-full py-2 text-xs text-zencarta-muted hover:text-red-500"
+              className="mt-2 w-full py-2 text-xs text-brand-muted hover:text-red-500"
             >
               Clear cart
             </button>
