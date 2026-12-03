@@ -6,7 +6,7 @@ export const brand = {
   instagramUrl: "https://www.instagram.com/yarn_.stories",
   email: "yarn.stories19@gmail.com",
   /** Shop WhatsApp number with country code, digits only. */
-  whatsappNumber: "918400375029",
+  whatsappNumber: "919305905863",
 };
 
 /** Opens a WhatsApp chat with the shop, with the message already typed. */
