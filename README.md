@@ -1,5 +1,26 @@
 # Yarn Stories
 
+Storefront for a handmade crochet shop.
+
+**Live demo: [yarn-stories.vercel.app](https://yarn-stories.vercel.app)**
+
+[![Tour of Yarn Stories](docs/screenshots/tour.gif)](https://yarn-stories.vercel.app)
+
+| Desktop | Mobile |
+| --- | --- |
+| ![Desktop](docs/screenshots/desktop.png) | <img src="docs/screenshots/mobile.png" width="220" alt="Mobile"> |
+
+**Stack:** Next.js · React 19 · Tailwind CSS 4 · Zustand · Neon Postgres
+
+## What it does
+
+- Catalogue with categories, search and wishlist
+- Cart kept in the browser; order totals are priced on the server
+- UPI QR and WhatsApp checkout
+- Accounts with signed httpOnly session cookies
+
+## Details
+
 Handmade crochet shop for keychains, plushies, accessories, home and car decor, and custom orders.
 
 - **Live:** [yarn-stories.vercel.app](https://yarn-stories.vercel.app)
