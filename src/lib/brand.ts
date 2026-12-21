@@ -1,6 +1,6 @@
-/** Single place for Yarn Stories brand details and store settings. */
+/** Single place for KS Yarn Tales brand details and store settings. */
 export const brand = {
-  name: "Yarn Stories",
+  name: "KS Yarn Tales",
   tagline: "Handmade with love",
   instagramHandle: "@yarn_.stories",
   instagramUrl: "https://www.instagram.com/yarn_.stories",
@@ -34,10 +34,10 @@ export function formatPrice(amount: number): string {
 }
 
 /** Public address of the site, used for absolute links in share previews and the sitemap. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://yarn-stories.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://ksyarntales.com").replace(/\/$/, "");
 
 export const SITE_DESCRIPTION =
-  "Handmade crochet keychains, plushies, accessories, home and car decor, and custom orders from Yarn Stories.";
+  "Handmade crochet keychains, plushies, accessories, home and car decor, and custom orders from KS Yarn Tales.";
 
 /** Link preview image: a screenshot of the home page. Use a new file name when replacing it. */
 const shareImagePath = "/og/yarn-stories-home-v2.jpg";
@@ -48,5 +48,5 @@ export const SHARE_IMAGE = {
   type: "image/jpeg",
   width: 1200,
   height: 630,
-  alt: "Yarn Stories home page: handmade crochet, made with love",
+  alt: "KS Yarn Tales home page: handmade crochet, made with love",
 };
