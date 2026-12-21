@@ -30,7 +30,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <Reveal variants={fadeInUp} className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <BrandLogo variant="light" size="h-14 w-14" />
+            <BrandLogo variant="light" size="h-16 w-60" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed">
               Handmade crochet keychains, plushies and custom orders, made with love, one stitch at a time.
             </p>

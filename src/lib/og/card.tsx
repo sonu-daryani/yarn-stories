@@ -23,7 +23,7 @@ export async function ogCard({
   title: string;
   footer: string;
 }) {
-  const [logo, main] = await Promise.all([photo("yarn/logo.jpg"), photo(image)]);
+  const [logo, main] = await Promise.all([photo("yarn/mark-dark.png"), photo(image)]);
   const png = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: 64, background: "#fbf1ea", color: "#4a2f27" }}>

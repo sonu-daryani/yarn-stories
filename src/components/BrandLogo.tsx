@@ -1,4 +1,3 @@
-import { media } from "@/lib/media";
 import Link from "next/link";
 import Image from "next/image";
 import { brand } from "@/lib/brand";
@@ -11,17 +10,25 @@ type BrandLogoProps = {
   href?: string | false;
 };
 
-export function BrandLogo({ variant = "auto", size = "h-11 w-11", href = "/" }: BrandLogoProps) {
+export function BrandLogo({ variant = "auto", size = "h-14 w-52 sm:w-60", href = "/" }: BrandLogoProps) {
   const content = (
-    <span className="flex items-center gap-2.5">
-      <Image src={media("/yarn/logo.jpg")} alt="" width={150} height={150} className={`${size} rounded-full`} priority />
-      <span
-        className={`font-display text-lg leading-none font-semibold whitespace-nowrap sm:text-xl ${
-          variant === "light" ? "text-white" : "text-brand-ink dark:text-slate-100"
-        }`}
-      >
-        {brand.name}
-      </span>
+    <span className={`logo-interactive relative -ml-8 block shrink-0 ${size}`}>
+        <Image
+          src="/yarn/wordmark-dark.png"
+          alt="k’s yarn tales"
+          width={2048}
+          height={700}
+          className={`h-full w-full object-contain ${variant === "light" ? "hidden" : "dark:hidden"}`}
+          priority
+        />
+        <Image
+          src="/yarn/wordmark-light.png"
+          alt=""
+          width={2048}
+          height={700}
+          className={`absolute inset-0 h-full w-full object-contain ${variant === "light" ? "" : "hidden dark:block"}`}
+          priority
+        />
     </span>
   );
 

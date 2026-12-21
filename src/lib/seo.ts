@@ -10,7 +10,7 @@ export const store = {
   "@type": "OnlineStore",
   name: brand.name,
   url: SITE_URL,
-  logo: absolute("/yarn/logo.jpg"),
+  logo: absolute("/yarn/mark-dark.png"),
   description: SITE_DESCRIPTION,
   email: brand.email,
   telephone: `+${brand.whatsappNumber}`,

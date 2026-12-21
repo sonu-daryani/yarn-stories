@@ -56,6 +56,21 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
+.logo-interactive {
+  transform-origin: left center;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+a:hover .logo-interactive,
+a:focus-visible .logo-interactive {
+  transform: translateY(-1px) scale(1.035);
+  filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--brand-primary) 28%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-interactive { transition: none; }
+}
+
 @keyframes fade-in-up {
   from {
     opacity: 0;

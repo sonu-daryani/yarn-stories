@@ -58,7 +58,7 @@ function LoginForm() {
       <div className="relative hidden w-1/2 overflow-hidden bg-brand-ink lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-brand-primary/30 via-transparent to-transparent" />
         <div className="relative flex h-full flex-col items-center justify-center p-12">
-          <BrandLogo variant="light" href={false} size="h-20 w-20" />
+          <BrandLogo variant="light" href={false} size="h-24 w-80" />
           <p className="mt-8 max-w-sm text-center text-lg text-slate-300">
             Made with love, one stitch at a time. Sign in to track orders, save addresses, and
             checkout faster.

@@ -191,7 +191,7 @@ export function Header() {
       </div>
 
       <div className="glass-card border-b border-slate-100 dark:border-[#3b2a24]">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 lg:px-4">
           <BrandLogo />
 
           <button
