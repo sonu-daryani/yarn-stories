@@ -10,9 +10,9 @@ type BrandLogoProps = {
   href?: string | false;
 };
 
-export function BrandLogo({ variant = "auto", size = "h-14 w-52 sm:w-60", href = "/" }: BrandLogoProps) {
+export function BrandLogo({ variant = "auto", size = "h-11 w-40 sm:h-14 sm:w-52 lg:w-60", href = "/" }: BrandLogoProps) {
   const content = (
-    <span className={`logo-interactive relative -ml-8 block shrink-0 ${size}`}>
+    <span className={`logo-interactive relative -ml-4 block shrink-0 lg:-ml-8 ${size}`}>
         <Image
           src="/yarn/wordmark-dark.png"
           alt="k’s yarn tales"
