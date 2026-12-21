@@ -1,6 +1,5 @@
 "use client";
 
-import { media } from "@/lib/media";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -79,7 +78,8 @@ function ReelCard({ reel, onOpen }: { reel: Reel; onOpen: () => void }) {
       <div className="absolute inset-x-0 bottom-0 p-4">
         <p className="line-clamp-2 text-sm font-semibold leading-snug text-white">{reel.caption}</p>
         <div className="mt-2 flex items-center gap-2">
-          <Image src={media("/yarn/logo.jpg")} alt="" width={20} height={20} className="h-5 w-5 shrink-0 rounded-full" />
+          <Image src="/yarn/mark-dark.png" alt="" width={700} height={700} className="h-5 w-5 shrink-0 object-contain dark:hidden" />
+          <Image src="/yarn/mark-light.png" alt="" width={700} height={700} className="hidden h-5 w-5 shrink-0 object-contain dark:block" />
           <span className="truncate text-[11px] text-white/80">{brand.instagramHandle}</span>
         </div>
       </div>

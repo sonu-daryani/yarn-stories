@@ -10,6 +10,6 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#fffaf6",
     theme_color: "#b25a5e",
-    icons: [{ src: "/yarn/logo.jpg", sizes: "150x150", type: "image/jpeg" }],
+    icons: [{ src: "/yarn/mark-dark.png", sizes: "700x700", type: "image/png" }],
   };
 }

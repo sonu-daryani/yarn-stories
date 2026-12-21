@@ -8,7 +8,8 @@ export const ogSize = { width: 1200, height: 630 };
 /** Reads a photo from public/ as a data URL, which the image renderer can embed. */
 export async function photo(publicPath: string): Promise<string> {
   const data = await readFile(path.join(process.cwd(), "public", publicPath));
-  return `data:image/jpeg;base64,${data.toString("base64")}`;
+  const mimeType = path.extname(publicPath).toLowerCase() === ".png" ? "image/png" : "image/jpeg";
+  return `data:${mimeType};base64,${data.toString("base64")}`;
 }
 
 /** Share card: text on the left, one square photo on the right. */
@@ -23,7 +24,7 @@ export async function ogCard({
   title: string;
   footer: string;
 }) {
-  const [logo, main] = await Promise.all([photo("yarn/logo.jpg"), photo(image)]);
+  const [logo, main] = await Promise.all([photo("yarn/mark-dark.png"), photo(image)]);
   const png = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: 64, background: "#fbf1ea", color: "#4a2f27" }}>
