@@ -17,8 +17,8 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Yarn Stories | Handmade crochet, made with love",
-    template: "%s | Yarn Stories",
+    default: "KS Yarn Tales | Handmade crochet, made with love",
+    template: "%s | KS Yarn Tales",
   },
   description: SITE_DESCRIPTION,
   applicationName: brand.name,
@@ -28,14 +28,14 @@ export const metadata: Metadata = {
     "crochet plushies",
     "crochet gifts India",
     "custom crochet orders",
-    "Yarn Stories",
+    "KS Yarn Tales",
   ],
   openGraph: {
     type: "website",
     siteName: brand.name,
     locale: "en_IN",
     url: "/",
-    title: "Yarn Stories | Handmade crochet, made with love",
+    title: "KS Yarn Tales | Handmade crochet, made with love",
     description: SITE_DESCRIPTION,
     images: [SHARE_IMAGE],
   },
