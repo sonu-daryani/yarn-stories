@@ -95,6 +95,7 @@ Tables are created automatically on first DB use (`CREATE TABLE IF NOT EXISTS` i
 | `DATABASE_URL` | Yes | Neon **pooled** Postgres URL |
 | `SESSION_SECRET` | Production | Signs session cookies. Dev falls back to an insecure default if unset |
 | `DB_SCHEMA` | No | Schema name (default `public`). Useful for isolated local/test schemas |
+| `STOREFRONT_DATABASE_URL` | No | Pooled connection string for the `ks_storefront` role. Used instead of `DATABASE_URL` when set |
 | `DB_AUTO_CREATE` | No | Set to `1` only for a throwaway local schema: creates the tables on first request. In production the tables come from the `packages/db` migrations and the app role cannot run DDL |
 | `NEXT_PUBLIC_SITE_URL` | No | Canonical site URL for sitemap, OG, and absolute links (defaults to the Vercel URL) |
 

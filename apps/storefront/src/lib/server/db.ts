@@ -36,7 +36,7 @@ export type StoredAddress = {
 };
 
 // ---------------------------------------------------------------------------
-// Connection. DATABASE_URL is the pooled Neon connection string. DB_SCHEMA lets a
+// Connection. The connection string is the pooled Neon one. DB_SCHEMA lets a
 // local test run use its own schema; tables are always written as "schema".table
 // because the pooled connection does not accept a per-session search_path.
 // ---------------------------------------------------------------------------
@@ -46,9 +46,14 @@ const S = `"${schema}"`;
 
 const globalForPg = globalThis as unknown as { pgPool?: Pool; pgReady?: Promise<void> };
 
+// STOREFRONT_DATABASE_URL (the limited ks_storefront role) wins when set. DATABASE_URL is
+// managed by the Vercel Neon integration and cannot be edited there, so it is the fallback.
+const connectionString = () => process.env.STOREFRONT_DATABASE_URL || process.env.DATABASE_URL;
+
 function pool(): Pool {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
-  globalForPg.pgPool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
+  const url = connectionString();
+  if (!url) throw new Error("STOREFRONT_DATABASE_URL or DATABASE_URL must be set");
+  globalForPg.pgPool ??= new Pool({ connectionString: url, max: 3 });
   return globalForPg.pgPool;
 }
 
