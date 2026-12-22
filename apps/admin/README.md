@@ -14,8 +14,34 @@ Standalone, security-first CMS and CRM for KS Yarn Tales. This application is ke
 
 ## Current status
 
-Documentation and architecture planning only. No admin application, API, database migration, or production configuration has been implemented yet. Decisions explicitly marked **Needs owner decision** must be settled before implementation depends on them.
+Sign-in is built: email and password, then a 6-digit authenticator code, then a session. The portal reads real data (orders, customers) from the shared Neon database. Content and customer-management tools are not built yet.
 
-## Implemented foundation
+## How sign-in works
 
-The standalone Next.js app now contains a private, non-indexed landing shell and baseline security headers. It intentionally has no admin authentication, database connection, or production data integration yet. Production access remains closed until dedicated credentials, MFA recovery, and first-owner bootstrap are implemented and configured.
+- Passwords are hashed with Argon2id. New passwords need 12+ characters and are checked against the Have I Been Pwned range API (only a 5-character hash prefix is sent).
+- Every account has an authenticator app (TOTP) and 10 one-use recovery codes. An account cannot be created without finishing authenticator setup.
+- After the password step the browser holds only a signed 5 minute cookie. The session cookie is a random 32-byte token; only its SHA-256 hash is stored. Sessions end after 30 minutes idle or 12 hours.
+- Five wrong passwords or codes lock the account for 1 minute, doubling to 15. Each address is limited to 20 failures per 15 minutes. A used authenticator code cannot be used again.
+- Inviting, disabling accounts and changing the password ask for a fresh authenticator code.
+- All sign-in events and admin changes go to `audit_log`, which the database role can insert into and read but not edit or delete.
+- Roles: OWNER (superadmin), ADMIN, EDITOR, SUPPORT. Permissions are listed in `src/server/permissions.ts`.
+- There is no public sign-up. Accounts are created from an invite link that works once and expires in 48 hours.
+
+## Setting it up
+
+1. Apply the migrations in `packages/db` to the database, then give the `ks_admin` role a password.
+2. Set these in Vercel for the admin project (see `.env.example`): `DATABASE_URL` (the `ks_admin` role, not the owner role), `ADMIN_MFA_KEY`, `ADMIN_SESSION_SECRET`. Until all three are set the login page says the portal is not configured.
+3. Create the first owner. This needs database access, which is the root of trust:
+
+```bash
+DATABASE_URL=... NEXT_PUBLIC_ADMIN_URL=https://admin.ksyarntales.com npm run invite -w apps/admin -- you@example.com OWNER
+```
+
+4. Open the printed link, choose a password, scan the QR code, and save the recovery codes.
+5. Later invites are made from Team in the portal.
+
+Losing `ADMIN_MFA_KEY` makes every stored authenticator secret unreadable, so keep a copy in a password manager.
+
+## Tests
+
+`npm test` runs unit tests for the crypto, TOTP, recovery code, permission and password code. The role grants are tested in `packages/db`.

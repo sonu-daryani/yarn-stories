@@ -52,8 +52,13 @@ function pool(): Pool {
   return globalForPg.pgPool;
 }
 
-/** Creates the tables the first time they are needed. */
+/**
+ * Creates the tables the first time they are needed, but only when DB_AUTO_CREATE=1
+ * (a throwaway local schema). In production the schema comes from packages/db
+ * migrations, and the ks_storefront role is not allowed to run DDL.
+ */
 function ready(): Promise<void> {
+  if (process.env.DB_AUTO_CREATE !== "1") return Promise.resolve();
   globalForPg.pgReady ??= (async () => {
     const db = pool();
     await db.query(`CREATE SCHEMA IF NOT EXISTS ${S}`);
