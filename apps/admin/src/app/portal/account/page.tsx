@@ -3,7 +3,7 @@ import { signOutOthersAction } from "@/app/actions/account";
 import { requireAdmin } from "@/server/dal";
 import { q } from "@/server/db";
 import { formatDate } from "@/server/format";
-import { PasswordForm } from "./AccountForms";
+import { PasswordForm, ProfileForm } from "./AccountForms";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -18,6 +18,7 @@ export default async function Account() {
     <>
       <div className="page-title"><h1>My account</h1><p>{me.name} · {me.email}</p></div>
       <div className="stack">
+        <section className="panel"><div className="panel-heading"><div><h2>Profile</h2><p>Role: {me.role === "OWNER" ? "Owner (superadmin)" : me.role.toLowerCase()}</p></div></div><ProfileForm name={me.name} email={me.email} /></section>
         <section className="panel">
           <div className="panel-heading"><div><h2>Sign-in security</h2><p>Authenticator app is on. {codes?.left ?? 0} unused recovery codes left.</p></div></div>
         </section>
