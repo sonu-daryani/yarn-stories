@@ -42,6 +42,7 @@ SESSION_SECRET=<a-long-random-string>  # required in production
 # optional:
 # DB_SCHEMA=public
 # NEXT_PUBLIC_SITE_URL=http://localhost:3000
+# CORS_ALLOWED_ORIGINS=https://ksyarntales.com,https://www.ksyarntales.com  # defaults to SITE_URL and its www host
 # NEXT_PUBLIC_MEDIA_BASE_URL=https://…/yarn-stories
 # NEXT_PUBLIC_UPI_ID=…
 ```
