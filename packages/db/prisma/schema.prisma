@@ -303,6 +303,8 @@ model Category {
   parentId    String?       @map("parent_id")
   parent      Category?     @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
   children    Category[]    @relation("CategoryTree")
+  icon        String?
+  products    Product[]
   sortOrder   Int           @default(0) @map("sort_order")
   status      ContentStatus @default(DRAFT)
   updatedById String?       @map("updated_by_id")
@@ -310,6 +312,35 @@ model Category {
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("categories")
+}
+
+// The shop's own catalog. Money is in minor units (paise) with an explicit currency.
+// legacy_cuid keeps the ids the storefront's static catalog used, so existing
+// wishlists and order lines still point at the right product after the import.
+model Product {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  legacyCuid     String?       @unique @map("legacy_cuid")
+  name           String
+  description    String        @default("")
+  categoryId     String?       @map("category_id")
+  category       Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  priceMinor     Int           @map("price_minor")
+  compareAtMinor Int?          @map("compare_at_minor")
+  currency       String        @default("INR")
+  badge          String?
+  imageUrls      String[]      @default([]) @map("image_urls")
+  stock          Int?
+  status         ContentStatus @default(DRAFT)
+  sortOrder      Int           @default(0) @map("sort_order")
+  updatedById    String?       @map("updated_by_id")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([categoryId])
+  @@index([status, sortOrder])
+  @@map("products")
 }
 
 // Edits layered over a CJ product. The CJ product id is the key, so the

@@ -16,6 +16,14 @@ Standalone, security-first CMS and CRM for KS Yarn Tales. This application is ke
 
 Sign-in is built: email and password, then a 6-digit authenticator code, then a session. The portal reads real data (orders, customers) from the shared Neon database. Content and customer-management tools are not built yet.
 
+## What you can manage
+
+- Store: orders (read only), products, categories, coupons.
+- Content: banners, pages (Markdown), blog posts.
+- Products and categories can be filled from the shop's current catalog with Import current catalog on the Products page.
+- Saving content writes to the database and adds a row to `revalidation_outbox`. The storefront does not read any of this yet: it still serves its built-in catalog until it is switched to the database.
+- Image fields take https links for now. Uploads (R2) come later.
+
 ## How sign-in works
 
 - Passwords are hashed with Argon2id. New passwords need 12+ characters and are checked against the Have I Been Pwned range API (only a 5-character hash prefix is sent).
