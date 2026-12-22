@@ -1,0 +1,98 @@
+// Applies every migration to an in-memory Postgres (PGlite) and checks what each
+// app role can and cannot do. Migrations are read from disk in order, so a new
+// migration is covered as soon as it exists. A table added without grants shows
+// up here when a case for it is added.
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { PGlite } from "@electric-sql/pglite";
+
+const migrationsDir = fileURLToPath(new URL("../prisma/migrations/", import.meta.url));
+const db = new PGlite();
+
+before(async () => {
+  const names = readdirSync(migrationsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort((a, b) => parseInt(a) - parseInt(b));
+  for (const name of names) {
+    await db.exec(readFileSync(`${migrationsDir}${name}/migration.sql`, "utf8"));
+  }
+  // updated_at has no database default: Prisma fills it in from the client.
+  await db.exec(`
+    insert into users(id, name, email, password_hash) values ('u1', 'A', 'a@x.io', 'h');
+    insert into admin_users(id, email, name, password_hash, updated_at) values ('a1', 'o@x.io', 'O', 'h', now());
+    insert into audit_log(id, action) values ('l1', 'seed');
+    insert into orders(id, user_id, order_number, total, items, client_ref) values ('o0', 'u1', 'KS-0', 5, 1, 'c0');
+  `);
+});
+
+async function run(role, sql) {
+  await db.exec(`set role ${role}`);
+  try {
+    await db.query(sql);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, message: err.message };
+  } finally {
+    await db.exec("reset role");
+  }
+}
+
+const S = "ks_storefront";
+const A = "ks_admin";
+
+const allowed = [
+  [S, "select * from users where email = 'a@x.io'"],
+  [S, "insert into users(id, name, email, password_hash) values ('u2', 'B', 'b@x.io', 'h')"],
+  [S, "update users set name = 'Z', session_version = session_version + 1 where id = 'u1'"],
+  [S, "insert into orders(id, user_id, order_number, status, total, items, client_ref) values ('o1', 'u1', 'KS-1', 'Pending', 10, 1, 'c1')"],
+  [S, "update orders set total = 12, items = 2 where id = 'o1'"],
+  [S, "select * from addresses"],
+  [S, "delete from wishlist_items where user_id = 'u1'"],
+  [A, "select id, name, email, created_at from users"],
+  [A, "select * from orders"],
+  [A, "update orders set payment_status = 'PAID', paid_at = now(), status = 'Processing' where id = 'o0'"],
+  [A, "insert into banners(id, title, updated_at) values ('b1', 'Hi', now())"],
+  [A, "insert into audit_log(id, action) values ('l2', 'login')"],
+  [A, "select * from audit_log"],
+];
+
+const denied = [
+  [S, "update orders set payment_status = 'PAID' where id = 'o0'"],
+  [S, "update orders set status = 'Delivered' where id = 'o0'"],
+  [S, "delete from orders"],
+  [S, "select * from admin_users"],
+  [S, "select * from audit_log"],
+  [S, "select * from crm_notes"],
+  [S, "update banners set title = 'x'"],
+  [S, "create table x(a int)"],
+  [A, "select * from users"],
+  [A, "select password_hash from users"],
+  [A, "select session_version from users"],
+  [A, "update users set name = 'x'"],
+  [A, "update orders set total = 1"],
+  [A, "delete from orders"],
+  [A, "update audit_log set action = 'x'"],
+  [A, "delete from audit_log"],
+  [A, "truncate audit_log"],
+  [A, "delete from admin_users"],
+  [A, "drop table banners"],
+  [A, "create table x(a int)"],
+];
+
+for (const [role, sql] of allowed) {
+  test(`${role} can: ${sql}`, async () => {
+    const r = await run(role, sql);
+    assert.ok(r.ok, r.message);
+  });
+}
+
+for (const [role, sql] of denied) {
+  test(`${role} cannot: ${sql}`, async () => {
+    const r = await run(role, sql);
+    assert.equal(r.ok, false, "statement was allowed");
+    assert.match(r.message, /permission denied|must be owner/i);
+  });
+}

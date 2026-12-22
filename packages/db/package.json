@@ -1,0 +1,22 @@
+{
+  "name": "@ks/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single source of truth for the shared Postgres schema and migrations.",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate:status": "prisma migrate status",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:diff": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.8.0",
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

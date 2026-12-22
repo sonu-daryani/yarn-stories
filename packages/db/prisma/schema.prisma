@@ -1,0 +1,596 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Baseline: the four tables the storefront creates today. Column names match the
+// live database exactly so that `migrate diff` against it is empty.
+
+model User {
+  id              String                  @id @default(cuid())
+  name            String
+  email           String                  @unique
+  password_hash   String
+  session_version Int                     @default(0)
+  created_at      DateTime                @default(now()) @db.Timestamptz(6)
+  addresses       Address[]
+  orders          Order[]
+  wishlist_items  WishlistItem[]
+  reviews         Review[]
+  crmNotes        CrmNote[]
+  tickets         SupportTicket[]
+  segmentMembers  CustomerSegmentMember[]
+
+  @@map("users")
+}
+
+model WishlistItem {
+  user_id      String
+  product_cuid String
+  added_at     DateTime @default(now()) @db.Timestamptz(6)
+  user         User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, product_cuid])
+  @@map("wishlist_items")
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  user_id    String
+  name       String
+  street     String
+  city       String
+  state      String
+  zip        String
+  country    String   @default("India")
+  is_default Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "addresses_user_idx")
+  @@map("addresses")
+}
+
+model Order {
+  id                String            @id @default(cuid())
+  user_id           String?
+  order_number      String
+  placed_at         DateTime          @default(now()) @db.Timestamptz(6)
+  status            String            @default("Processing")
+  total             Decimal           @default(0) @db.Decimal(12, 2)
+  items             Int               @default(0)
+  client_ref        String?           @unique
+  customer          Json?
+  lines             Json?
+  subtotal          Decimal           @default(0) @db.Decimal(12, 2)
+  delivery_fee      Decimal           @default(0) @db.Decimal(12, 2)
+  // Added for the admin portal. Defaults keep the storefront's existing INSERTs valid.
+  paymentStatus     PaymentStatus     @default(UNPAID) @map("payment_status")
+  paymentRef        String?           @map("payment_ref")
+  paidAt            DateTime?         @map("paid_at") @db.Timestamptz(6)
+  fulfillmentStatus FulfillmentStatus @default(NOT_STARTED) @map("fulfillment_status")
+  trackingCarrier   String?           @map("tracking_carrier")
+  trackingNumber    String?           @map("tracking_number")
+  user              User?             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "orders_user_idx")
+  @@map("orders")
+}
+
+// ─────────────────────────────────────────────
+// Enums (admin, CMS, CRM)
+// ─────────────────────────────────────────────
+
+enum AdminRole {
+  OWNER
+  ADMIN
+  EDITOR
+  SUPPORT
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaStatus {
+  PENDING
+  READY
+  REJECTED
+}
+
+enum BannerPosition {
+  HERO
+  DEALS
+}
+
+// A fixed set of looks, so no free-form CSS is stored.
+enum BannerTheme {
+  CREAM
+  ROSE
+  SAGE
+  DARK
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  NOT_STARTED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketSender {
+  CUSTOMER
+  ADMIN
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+// ─────────────────────────────────────────────
+// Admin identity. Separate from customers (users).
+// ─────────────────────────────────────────────
+
+model AdminUser {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String
+  passwordHash      String    @map("password_hash")
+  role              AdminRole @default(EDITOR)
+  isActive          Boolean   @default(true) @map("is_active")
+  failedCount       Int       @default(0) @map("failed_count")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(6)
+  mfaSecretEnc      String?   @map("mfa_secret_enc")
+  mfaEnabledAt      DateTime? @map("mfa_enabled_at") @db.Timestamptz(6)
+  lastTotpStep      BigInt?   @map("last_totp_step")
+  passwordChangedAt DateTime  @default(now()) @map("password_changed_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sessions      AdminSession[]
+  recoveryCodes AdminRecoveryCode[]
+  posts         Post[]
+  crmNotes      CrmNote[]
+  tickets       SupportTicket[]
+
+  @@map("admin_users")
+}
+
+// Only the SHA-256 of the cookie token is stored.
+model AdminSession {
+  id         String    @id @default(cuid())
+  adminId    String    @map("admin_id")
+  admin      AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @map("token_hash")
+  ip         String?
+  userAgent  String?   @map("user_agent")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  reauthAt   DateTime? @map("reauth_at") @db.Timestamptz(6)
+
+  @@index([adminId])
+  @@map("admin_sessions")
+}
+
+model AdminRecoveryCode {
+  id       String    @id @default(cuid())
+  adminId  String    @map("admin_id")
+  admin    AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  codeHash String    @map("code_hash")
+  usedAt   DateTime? @map("used_at") @db.Timestamptz(6)
+
+  @@index([adminId])
+  @@map("admin_recovery_codes")
+}
+
+// Single-use invite. The token is stored hashed and expires.
+model AdminInvite {
+  id          String    @id @default(cuid())
+  email       String
+  role        AdminRole
+  tokenHash   String    @unique @map("token_hash")
+  createdById String?   @map("created_by_id")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt      DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("admin_invites")
+}
+
+// Append-only. No foreign keys, so deleting an admin never touches history.
+// The ks_admin database role gets INSERT and SELECT only.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @map("actor_id")
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  requestId  String?  @map("request_id")
+  ip         String?
+  diff       Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_log")
+}
+
+// ─────────────────────────────────────────────
+// CMS
+// ─────────────────────────────────────────────
+
+model MediaAsset {
+  id           String      @id @default(cuid())
+  filename     String
+  storageKey   String      @unique @map("storage_key")
+  url          String
+  mimeType     String      @map("mime_type")
+  sizeBytes    Int         @map("size_bytes")
+  sha256       String?
+  width        Int?
+  height       Int?
+  altText      String?     @map("alt_text")
+  status       MediaStatus @default(PENDING)
+  uploadedById String?     @map("uploaded_by_id")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(6)
+
+  banners      Banner[]
+  postCovers   Post[]
+  reelVideos   Reel[]     @relation("ReelVideo")
+  reelPosters  Reel[]     @relation("ReelPoster")
+  categoryImgs Category[]
+
+  @@map("media_assets")
+}
+
+model Category {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  description String?
+  imageId     String?       @map("image_id")
+  image       MediaAsset?   @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  parentId    String?       @map("parent_id")
+  parent      Category?     @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[]    @relation("CategoryTree")
+  sortOrder   Int           @default(0) @map("sort_order")
+  status      ContentStatus @default(DRAFT)
+  updatedById String?       @map("updated_by_id")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("categories")
+}
+
+// Edits layered over a CJ product. The CJ product id is the key, so the
+// catalog sync can keep running while the owner overrides what shoppers see.
+// Money is in minor units (paise or cents) with an explicit currency.
+model ProductOverride {
+  id          String   @id @default(cuid())
+  cjPid       String   @unique @map("cj_pid")
+  title       String?
+  description String?
+  priceMinor  Int?     @map("price_minor")
+  currency    String   @default("INR")
+  hidden      Boolean  @default(false)
+  badge       String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  updatedById String?  @map("updated_by_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("product_overrides")
+}
+
+model Banner {
+  id          String         @id @default(cuid())
+  position    BannerPosition @default(HERO)
+  eyebrow     String?
+  title       String
+  highlight   String?
+  subtitle    String?
+  imageId     String?        @map("image_id")
+  image       MediaAsset?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  imageAlt    String?        @map("image_alt")
+  ctaLabel    String?        @map("cta_label")
+  ctaUrl      String?        @map("cta_url")
+  cta2Label   String?        @map("cta2_label")
+  cta2Url     String?        @map("cta2_url")
+  theme       BannerTheme    @default(CREAM)
+  sortOrder   Int            @default(0) @map("sort_order")
+  status      ContentStatus  @default(DRAFT)
+  publishedAt DateTime?      @map("published_at") @db.Timestamptz(6)
+  scheduledAt DateTime?      @map("scheduled_at") @db.Timestamptz(6)
+  endsAt      DateTime?      @map("ends_at") @db.Timestamptz(6)
+  updatedById String?        @map("updated_by_id")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([position, status, sortOrder])
+  @@map("banners")
+}
+
+// body is Markdown. It is sanitised when rendered; raw HTML is never stored.
+model Page {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  body            String
+  metaTitle       String?       @map("meta_title")
+  metaDescription String?       @map("meta_description")
+  status          ContentStatus @default(DRAFT)
+  publishedAt     DateTime?     @map("published_at") @db.Timestamptz(6)
+  scheduledAt     DateTime?     @map("scheduled_at") @db.Timestamptz(6)
+  updatedById     String?       @map("updated_by_id")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  @@map("pages")
+}
+
+model Post {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  excerpt         String?
+  body            String
+  coverId         String?       @map("cover_id")
+  cover           MediaAsset?   @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  authorId        String        @map("author_id")
+  author          AdminUser     @relation(fields: [authorId], references: [id])
+  tags            PostTag[]
+  metaTitle       String?       @map("meta_title")
+  metaDescription String?       @map("meta_description")
+  status          ContentStatus @default(DRAFT)
+  publishedAt     DateTime?     @map("published_at") @db.Timestamptz(6)
+  scheduledAt     DateTime?     @map("scheduled_at") @db.Timestamptz(6)
+  updatedById     String?       @map("updated_by_id")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([status, publishedAt])
+  @@map("posts")
+}
+
+model Tag {
+  id    String    @id @default(cuid())
+  name  String    @unique
+  slug  String    @unique
+  posts PostTag[]
+
+  @@map("tags")
+}
+
+model PostTag {
+  postId String @map("post_id")
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tagId  String @map("tag_id")
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@map("post_tags")
+}
+
+// productRef is the product's slug or CJ product id; there is no products table yet.
+model Reel {
+  id          String        @id @default(cuid())
+  videoId     String        @map("video_id")
+  video       MediaAsset    @relation("ReelVideo", fields: [videoId], references: [id])
+  posterId    String?       @map("poster_id")
+  poster      MediaAsset?   @relation("ReelPoster", fields: [posterId], references: [id], onDelete: SetNull)
+  caption     String?
+  productRef  String?       @map("product_ref")
+  sortOrder   Int           @default(0) @map("sort_order")
+  status      ContentStatus @default(DRAFT)
+  updatedById String?       @map("updated_by_id")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, sortOrder])
+  @@map("reels")
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  isActive       Boolean   @default(true) @map("is_active")
+  source         String?
+  subscribedAt   DateTime  @default(now()) @map("subscribed_at") @db.Timestamptz(6)
+  unsubscribedAt DateTime? @map("unsubscribed_at") @db.Timestamptz(6)
+
+  @@map("newsletter_subscribers")
+}
+
+// Edits that must reach the storefront cache. A worker sends each row to the
+// storefront's signed /api/revalidate endpoint and retries on failure.
+model RevalidationOutbox {
+  id            String       @id @default(cuid())
+  tags          String[]
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt        DateTime?    @map("sent_at") @db.Timestamptz(6)
+
+  @@index([status, nextAttemptAt])
+  @@map("revalidation_outbox")
+}
+
+// ─────────────────────────────────────────────
+// CRM
+// ─────────────────────────────────────────────
+
+model Review {
+  id            String       @id @default(cuid())
+  userId        String       @map("user_id")
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productRef    String       @map("product_ref")
+  rating        Int
+  title         String?
+  body          String?
+  status        ReviewStatus @default(PENDING)
+  moderatedById String?      @map("moderated_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([userId, productRef])
+  @@index([status, createdAt])
+  @@map("reviews")
+}
+
+// Discount values are minor units for FIXED and whole percent for PERCENT.
+model Coupon {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  description   String?
+  discountType  DiscountType @map("discount_type")
+  discountValue Int          @map("discount_value")
+  minOrderMinor Int?         @map("min_order_minor")
+  maxUses       Int?         @map("max_uses")
+  usedCount     Int          @default(0) @map("used_count")
+  isActive      Boolean      @default(true) @map("is_active")
+  startsAt      DateTime?    @map("starts_at") @db.Timestamptz(6)
+  expiresAt     DateTime?    @map("expires_at") @db.Timestamptz(6)
+  createdById   String?      @map("created_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("coupons")
+}
+
+model CrmNote {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  authorId  String    @map("author_id")
+  author    AdminUser @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([userId, createdAt])
+  @@map("crm_notes")
+}
+
+model CustomerSegment {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  members CustomerSegmentMember[]
+
+  @@map("customer_segments")
+}
+
+model CustomerSegmentMember {
+  segmentId String          @map("segment_id")
+  segment   CustomerSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  userId    String          @map("user_id")
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addedById String?         @map("added_by_id")
+  addedAt   DateTime        @default(now()) @map("added_at") @db.Timestamptz(6)
+
+  @@id([segmentId, userId])
+  @@map("customer_segment_members")
+}
+
+model SupportTicket {
+  id           String          @id @default(cuid())
+  userId       String          @map("user_id")
+  user         User            @relation(fields: [userId], references: [id])
+  subject      String
+  status       TicketStatus    @default(OPEN)
+  priority     TicketPriority  @default(MEDIUM)
+  assignedToId String?         @map("assigned_to_id")
+  assignedTo   AdminUser?      @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages     TicketMessage[]
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, priority])
+  @@map("support_tickets")
+}
+
+model TicketMessage {
+  id            String        @id @default(cuid())
+  ticketId      String        @map("ticket_id")
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender        TicketSender
+  senderAdminId String?       @map("sender_admin_id")
+  body          String
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
+}
+
+// Every email the admin sends, so support can see what a customer was told.
+model EmailLog {
+  id         String      @id @default(cuid())
+  toEmail    String      @map("to_email")
+  template   String
+  subject    String
+  userId     String?     @map("user_id")
+  orderId    String?     @map("order_id")
+  ticketId   String?     @map("ticket_id")
+  status     EmailStatus @default(QUEUED)
+  providerId String?     @map("provider_id")
+  error      String?
+  sentById   String?     @map("sent_by_id")
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId, createdAt])
+  @@map("email_log")
+}

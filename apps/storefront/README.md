@@ -38,7 +38,7 @@ Create `.env.local` in the project root (never commit it — `.env*` is gitignor
 
 ```bash
 DATABASE_URL=postgresql://…          # Neon pooled connection string
-SESSION_SECRET=a-long-random-string  # required in production
+SESSION_SECRET=<a-long-random-string>  # required in production
 # optional:
 # DB_SCHEMA=public
 # NEXT_PUBLIC_SITE_URL=http://localhost:3000
