@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { JsonLd } from "@/components/JsonLd";
-import { categories, products } from "@/data/products";
+import { getCategories, getProducts } from "@/lib/server/content";
 import { brand, SHARE_IMAGE } from "@/lib/brand";
 import { breadcrumbs, itemList } from "@/lib/seo";
 
@@ -9,6 +9,7 @@ type Props = { searchParams: Promise<{ category?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { category } = await searchParams;
+  const categories = await getCategories();
   const match = categories.find((c) => c.id === category);
   const title = match ? `Handmade crochet ${match.name.toLowerCase()}` : "Shop all crochet creations";
   const description = match
@@ -34,6 +35,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function ShopPage({ searchParams }: Props) {
   const { category } = await searchParams;
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   const match = categories.find((c) => c.id === category);
   const listed = match ? products.filter((p) => p.category === match.id) : products;
 

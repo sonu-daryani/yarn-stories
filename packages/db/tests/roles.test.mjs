@@ -64,6 +64,15 @@ const allowed = [
 ];
 
 const denied = [
+  // The shop only reads content. Every content table is written from the admin portal.
+  ...["products", "categories", "banners", "reels", "media_assets", "pages", "posts", "coupons"].flatMap((t) => [
+    [S, `insert into ${t} default values`],
+    [S, `delete from ${t}`],
+  ]),
+  [S, "update products set price_minor = 1"],
+  [S, "update categories set name = 'x'"],
+  [S, "update banners set title = 'x'"],
+  [S, "update reels set caption = 'x'"],
   [S, "update orders set payment_status = 'PAID' where id = 'o0'"],
   [S, "update orders set status = 'Delivered' where id = 'o0'"],
   [S, "delete from orders"],

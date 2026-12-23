@@ -7,6 +7,7 @@ import { Hero } from "@/components/hero";
 import { TrustStrip } from "@/components/TrustStrip";
 import { Footer } from "@/components/Footer";
 import { ProductSkeletonGrid } from "@/components/ui/ProductSkeleton";
+import { getDeals, getHeroSlides, getReels } from "@/lib/server/content";
 
 const Categories = dynamic(
   () => import("@/components/Categories").then((m) => ({ default: m.Categories }))
@@ -35,18 +36,22 @@ const Newsletter = dynamic(
   () => import("@/components/Newsletter").then((m) => ({ default: m.Newsletter }))
 );
 
+// Content comes from the admin portal; a published change shows up within a minute.
+export const revalidate = 60;
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default function Home() {
+export default async function Home() {
+  const [slides, reels, deals] = await Promise.all([getHeroSlides(), getReels(), getDeals()]);
   return (
     <>
       <JsonLd data={store} />
       <Header />
       <main>
-        <Hero />
+        {slides.length > 0 && <Hero slides={slides} />}
         <Categories />
-        <Reels />
-        <DealsBanner />
+        <Reels reels={reels} />
+        <DealsBanner content={deals} />
         <ProductGrid />
         <Newsletter />
       </main>

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { audit } from "@/server/audit";
 import { requirePermission } from "@/server/dal";
 import { exec, q, tx } from "@/server/db";
-import { ENTITIES, parseForm, slugify, type Entity } from "@/server/entities";
+import { ENTITIES, hasStatus, parseForm, slugify, type Entity } from "@/server/entities";
 import { requestMeta } from "@/server/request";
 
 export type ContentState = { error?: string; values?: Record<string, string> };
@@ -62,7 +62,10 @@ export async function saveEntityAction(_: ContentState, form: FormData): Promise
     cols.push(f.col ?? f.name);
     vals.push(values[f.name] ?? null);
   }
+  const intent = String(form.get("intent") ?? "");
+  if (intent === "publish" && hasStatus(entity)) values.status = "PUBLISHED";
   const published = values.status === "PUBLISHED";
+  let savedId = id;
 
   try {
     if (id) {
@@ -78,6 +81,7 @@ export async function saveEntityAction(_: ContentState, form: FormData): Promise
       await audit({ action: `${entity.key}.updated`, actorId: me.adminId, targetType: entity.table, targetId: id, ip });
     } else {
       const newId = randomUUID();
+      savedId = newId;
       const allCols = ["id", ...cols];
       const allVals: unknown[] = [newId, ...vals];
       const ph = allVals.map((_, i) => `$${i + 1}`);
@@ -110,7 +114,29 @@ export async function saveEntityAction(_: ContentState, form: FormData): Promise
 
   await queueRevalidation(entity);
   revalidatePath(`/portal/c/${entity.key}`);
-  redirect(`/portal/c/${entity.key}?saved=1`);
+  if (intent === "preview" && savedId) redirect(`/portal/c/${entity.key}/${savedId}/preview`);
+  redirect(`/portal/c/${entity.key}?${published && intent === "publish" ? "published" : "saved"}=1`);
+}
+
+// Publish or take a record offline without touching its other fields.
+export async function setStatusAction(form: FormData): Promise<void> {
+  const entity = entityFor(String(form.get("entity") ?? ""));
+  const me = await requirePermission(entity.permission);
+  const { ip } = await requestMeta();
+  const id = String(form.get("id") ?? "");
+  const status = String(form.get("status") ?? "");
+  if (!id || !hasStatus(entity) || !["DRAFT", "PUBLISHED"].includes(status)) return;
+
+  const sets = ["status = $1"];
+  if (entity.hasPublished && status === "PUBLISHED") sets.push("published_at = coalesce(published_at, now())");
+  if (entity.hasUpdated) sets.push("updated_at = now()", "updated_by_id = $3");
+  const params: unknown[] = [status, id, ...(entity.hasUpdated ? [me.adminId] : [])];
+  await exec(`update ${entity.table} set ${sets.join(", ")} where id = $2${entity.remove === "soft" ? " and deleted_at is null" : ""}`, params);
+
+  await audit({ action: status === "PUBLISHED" ? `${entity.key}.published` : `${entity.key}.unpublished`, actorId: me.adminId, targetType: entity.table, targetId: id, ip });
+  await queueRevalidation(entity);
+  revalidatePath(`/portal/c/${entity.key}`);
+  redirect(`/portal/c/${entity.key}/${id}/preview?${status === "PUBLISHED" ? "published" : "unpublished"}=1`);
 }
 
 export async function removeEntityAction(form: FormData): Promise<void> {
@@ -133,6 +159,10 @@ export async function removeEntityAction(form: FormData): Promise<void> {
 type CatalogResponse = {
   categories: { id: string; name: string; icon?: string }[];
 };
+type SiteContent = {
+  reels: { videoUrl: string; posterUrl: string | null; caption: string; productCuid: string | null }[];
+  slides: { eyebrow: string; title: string; highlight: string; description: string; image: string; imageAlt: string; ctaPrimary: { label: string; href: string }; ctaSecondary: { label: string; href: string } }[];
+};
 type ProductResponse = {
   products: { cuid: string; name: string; category: string; price: string | number; originalPrice?: string | number; image?: string; images?: string[]; description?: string; badge?: string }[];
 };
@@ -144,10 +174,39 @@ export async function importCatalogAction(): Promise<void> {
   const { ip } = await requestMeta();
   const base = (process.env.STOREFRONT_URL || "https://ksyarntales.com").replace(/\/$/, "");
   const get = <T>(path: string) => fetch(`${base}${path}`, { cache: "no-store", signal: AbortSignal.timeout(15000) }).then((r) => r.json() as Promise<T>);
-  const [cats, prods] = await Promise.all([get<CatalogResponse>("/api/categories"), get<ProductResponse>("/api/cj/products?size=100")]);
+  const [cats, prods, site] = await Promise.all([
+    get<CatalogResponse>("/api/categories"),
+    get<ProductResponse>("/api/cj/products?size=100"),
+    get<SiteContent>("/api/site-content").catch(() => ({ reels: [], slides: [] }) as SiteContent),
+  ]);
+  const abs = (u: string) => (/^https?:/.test(u) ? u : `${base}${u.startsWith("/") ? "" : "/"}${u}`);
 
   let added = 0;
+  let addedOther = 0;
+  const reelMedia: [string, string | null][] = [];
+  for (const r of site.reels ?? []) reelMedia.push([abs(r.videoUrl), r.posterUrl ? abs(r.posterUrl) : null]);
+  const reelIds = await Promise.all(reelMedia.map(async ([v, p]) => [await mediaIdFor(v, me.adminId), p ? await mediaIdFor(p, me.adminId) : null] as const));
+  const slideImages = await Promise.all((site.slides ?? []).map((s) => mediaIdFor(abs(s.image), me.adminId)));
   await tx(async (c) => {
+    for (const [i, r] of (site.reels ?? []).entries()) {
+      const [videoId, posterId] = reelIds[i];
+      const res = await c.query(
+        `insert into reels (id, video_id, poster_id, caption, product_ref, sort_order, status, updated_at, updated_by_id)
+         select $1, $2, $3, $4, $5, $6, 'PUBLISHED', now(), $7
+          where not exists (select 1 from reels where video_id = $2)`,
+        [randomUUID(), videoId, posterId, r.caption.slice(0, 120), r.productCuid, i, me.adminId],
+      );
+      addedOther += res.rowCount ?? 0;
+    }
+    for (const [i, s] of (site.slides ?? []).entries()) {
+      const res = await c.query(
+        `insert into banners (id, position, eyebrow, title, highlight, subtitle, image_id, image_alt, cta_label, cta_url, cta2_label, cta2_url, theme, sort_order, status, published_at, updated_at, updated_by_id)
+         select $1, 'HERO', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'CREAM', $12, 'PUBLISHED', now(), now(), $13
+          where not exists (select 1 from banners where position = 'HERO' and title = $3 and highlight = $4)`,
+        [randomUUID(), s.eyebrow.slice(0, 60), s.title.slice(0, 120), s.highlight.slice(0, 60), s.description.slice(0, 300), slideImages[i], s.imageAlt.slice(0, 140), s.ctaPrimary.label.slice(0, 40), s.ctaPrimary.href.slice(0, 300), s.ctaSecondary.label.slice(0, 40), s.ctaSecondary.href.slice(0, 300), i, me.adminId],
+      );
+      addedOther += res.rowCount ?? 0;
+    }
     let order = 0;
     for (const cat of cats.categories ?? []) {
       await c.query(
@@ -171,8 +230,7 @@ export async function importCatalogAction(): Promise<void> {
       added += res.rowCount ?? 0;
     }
   });
-  await audit({ action: "products.imported", actorId: me.adminId, ip, diff: { added } });
-  revalidatePath("/portal/c/products");
-  revalidatePath("/portal/c/categories");
-  redirect(`/portal/c/products?imported=${added}`);
+  await audit({ action: "products.imported", actorId: me.adminId, ip, diff: { added, reelsAndBanners: addedOther } });
+  for (const k of ["products", "categories", "reels", "banners"]) revalidatePath(`/portal/c/${k}`);
+  redirect(`/portal/c/products?imported=${added}&other=${addedOther}`);
 }

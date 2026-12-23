@@ -103,6 +103,9 @@ async function query<T>(text: string, params: unknown[] = []): Promise<T[]> {
   return (await pool().query(text, params)).rows as T[];
 }
 
+/** For the content readers in content.ts, which run their own queries. */
+export { query as dbQuery, S as dbSchema };
+
 type UserRow = { id: string; name: string; email: string; password_hash: string; session_version: number; created_at: Date };
 const toUser = (r: UserRow): StoredUser => ({
   id: r.id, name: r.name, email: r.email, passwordHash: r.password_hash,

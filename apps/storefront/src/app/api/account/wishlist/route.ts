@@ -1,4 +1,4 @@
-import { products } from "@/data/products";
+import { getProduct } from "@/lib/server/content";
 import { readObject, text } from "@/lib/server/input";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/session";
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   const body = await readObject(request);
   const productId = text(body?.productId, 64);
   // Only real products can be saved.
-  if (!productId || !products.some((p) => p.cuid === productId)) {
+  if (!productId || !(await getProduct(productId))) {
     return NextResponse.json(
       { error: "productId is required" },
       { status: 400 }

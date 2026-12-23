@@ -17,7 +17,7 @@ export type Field = {
   max?: number;
   min?: number;
   help?: string;
-  options?: Option[] | "categories";
+  options?: Option[] | "categories" | "products";
   slugFrom?: string;
   wide?: boolean;
   upper?: boolean;
@@ -51,6 +51,8 @@ const STATUS: Option[] = [
   { value: "PUBLISHED", label: "Published" },
   { value: "ARCHIVED", label: "Archived" },
 ];
+
+export const hasStatus = (e: Entity) => e.fields.some((f) => f.name === "status");
 
 export const ENTITIES: Record<string, Entity> = {
   products: {
@@ -150,6 +152,21 @@ export const ENTITIES: Record<string, Entity> = {
     columns: [{ key: "title", label: "Headline" }, { key: "position", label: "Position" }, { key: "ends_at", label: "Ends", fmt: "date" }, { key: "status", label: "Status", fmt: "status" }],
     loadSql: "select b.*, m.url as image_url from banners b left join media_assets m on m.id = b.image_id where b.id = $1",
   },
+  reels: {
+    key: "reels", label: "reel", plural: "Reels", table: "reels", permission: "content.manage", titleField: "caption",
+    remove: "hard", hasUpdated: true,
+    fields: [
+      { name: "video_url", label: "Video link", kind: "media", col: "video_id", required: true, wide: true, help: "A link to an .mp4 file. It plays muted on hover and with sound when opened." },
+      { name: "poster_url", label: "Cover image link", kind: "media", col: "poster_id", wide: true, help: "Shown before the video loads. The first frame is used when empty." },
+      { name: "caption", label: "Caption", kind: "text", max: 120, wide: true },
+      { name: "product_ref", label: "Shop this product", kind: "select", options: "products", help: "Adds a Shop button under the video." },
+      { name: "sort_order", label: "Sort order", kind: "number" },
+      { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
+    ],
+    listSql: `select id, coalesce(caption, 'Untitled reel') as caption, status::text as status, sort_order from reels order by sort_order, created_at limit 500`,
+    columns: [{ key: "caption", label: "Reel" }, { key: "sort_order", label: "Order" }, { key: "status", label: "Status", fmt: "status" }],
+    loadSql: `select r.*, v.url as video_url, p.url as poster_url from reels r join media_assets v on v.id = r.video_id left join media_assets p on p.id = r.poster_id where r.id = $1`,
+  },
   pages: {
     key: "pages", label: "page", plural: "Pages", table: "pages", permission: "content.manage", titleField: "title",
     remove: "soft", hasUpdated: true, hasPublished: true,
@@ -237,7 +254,8 @@ export function parseForm(entity: Entity, get: (name: string) => string, categor
     if (f.upper) text = text.toUpperCase();
     if (!text) {
       if (f.required) return { values, error: `${label} is required.` };
-      values[f.name] = f.blank ? "" : null;
+      // sort_order is NOT NULL in every table that has it; empty means "first".
+      values[f.name] = f.blank ? "" : f.name === "sort_order" ? 0 : null;
       continue;
     }
     switch (f.kind) {
@@ -268,6 +286,9 @@ export function parseForm(entity: Entity, get: (name: string) => string, categor
       case "select": {
         if (f.options === "categories") {
           if (!categoryIds.has(text)) return { values, error: `${label}: choose one from the list.` };
+        } else if (f.options === "products") {
+          // Stored as the shop's public product id; a product that was removed later just shows no link.
+          if (text.length > 64) return { values, error: `${label}: choose one from the list.` };
         } else if (!f.options?.some((o) => o.value === text)) return { values, error: `${label}: choose one from the list.` };
         values[f.name] = text;
         break;

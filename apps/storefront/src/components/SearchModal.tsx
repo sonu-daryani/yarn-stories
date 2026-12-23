@@ -5,12 +5,13 @@ import Image from "next/image";
 import { Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { products } from "@/data/products";
 import { useCart } from "@/hooks/use-cart";
+import { useCatalog } from "@/hooks/use-catalog";
 
 export function SearchModal() {
   const { isSearchOpen, closeSearch, addToCart } = useCart();
   const [query, setQuery] = useState("");
+  const { products } = useCatalog({ fetchCategories: false });
 
   useEffect(() => {
     if (!isSearchOpen) {
@@ -33,7 +34,7 @@ export function SearchModal() {
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, products]);
 
   return (
     <AnimatePresence>

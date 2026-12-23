@@ -7,11 +7,11 @@ import { AnimatePresence } from "framer-motion";
 import { HeroControls } from "./HeroControls";
 import { HeroFeatures } from "./HeroFeatures";
 import { HeroSlidePanel, HeroSlideVisual } from "./HeroSlide";
-import { heroSlides } from "./hero-data";
+import type { HeroSlide } from "./hero-data";
 
 const SLIDE_DURATION = 6000;
 
-export function Hero() {
+export function Hero({ slides: heroSlides }: { slides: HeroSlide[] }) {
   const [autoplay] = useState(() =>
     Autoplay({ delay: SLIDE_DURATION, stopOnInteraction: false })
   );

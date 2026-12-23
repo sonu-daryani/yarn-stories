@@ -1,9 +1,10 @@
-import { products } from "@/data/products";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from "@/lib/brand";
+import { getProducts } from "@/lib/server/content";
 import type { OrderLine } from "@/lib/server/db";
 
-/** Works out an order from the product list on the server; prices sent by the browser are ignored. */
-export function priceOrder(requested: { cuid: string; quantity: number }[]) {
+/** Works out an order from the published products on the server; prices sent by the browser are ignored. */
+export async function priceOrder(requested: { cuid: string; quantity: number }[]) {
+  const products = await getProducts();
   const lines: OrderLine[] = [];
   for (const { cuid, quantity } of requested) {
     const product = products.find((p) => p.cuid === cuid);

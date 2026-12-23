@@ -12,9 +12,12 @@ type Props = {
   fields: Field[];
   values: Record<string, string | boolean>;
   categories: Option[];
+  products?: Option[];
+  canPublish?: boolean;
+  published?: boolean;
 };
 
-export function EntityForm({ entity, label, id, fields, values, categories }: Props) {
+export function EntityForm({ entity, label, id, fields, values, categories, products = [], canPublish = false, published = false }: Props) {
   const [state, action, pending] = useActionState<ContentState, FormData>(saveEntityAction, {});
   // After a failed save, show what the user typed instead of the stored values.
   const typed = state.values;
@@ -24,7 +27,7 @@ export function EntityForm({ entity, label, id, fields, values, categories }: Pr
       {id && <input type="hidden" name="id" value={id} />}
       {state.error && <div className="form-error wide" role="alert">{state.error}</div>}
       {fields.map((f) => {
-        const options = f.options === "categories" ? categories.filter((c) => c.value !== id) : f.options;
+        const options = f.options === "categories" ? categories.filter((c) => c.value !== id) : f.options === "products" ? products : f.options;
         const v = typed ? (f.kind === "checkbox" ? typed[f.name] === "on" : typed[f.name]) : values[f.name];
         return (
           <label key={f.name} className={`field ${f.wide ? "wide" : ""} ${f.kind === "checkbox" ? "check" : ""}`}>
@@ -64,7 +67,9 @@ export function EntityForm({ entity, label, id, fields, values, categories }: Pr
         );
       })}
       <div className="form-actions wide">
-        <button className="primary-button" disabled={pending}>{pending ? "Saving…" : id ? "Save changes" : `Create ${label}`}</button>
+        <button className="primary-button" disabled={pending}>{pending ? "Saving…" : id ? "Save changes" : canPublish ? "Save as draft" : `Create ${label}`}</button>
+        {canPublish && <button name="intent" value="preview" className="small-button outline" disabled={pending}>Save and preview</button>}
+        {canPublish && !published && <button name="intent" value="publish" className="small-button publish" disabled={pending}>Publish</button>}
         <Link href={`/portal/c/${entity}`} className="small-button">Cancel</Link>
       </div>
     </form>

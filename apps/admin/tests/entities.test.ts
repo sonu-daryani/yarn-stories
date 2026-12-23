@@ -71,3 +71,13 @@ test("every entity column the saver uses is declared in its field list", () => {
     for (const f of e.fields) assert.match(f.col ?? f.name, /^[a-z][a-z0-9_]*$/, `${e.key}.${f.name} column name`);
   }
 });
+
+test("reel form: video required, empty sort order becomes 0", () => {
+  const r = ENTITIES.reels;
+  assert.match(parseForm(r, form({ status: "DRAFT" }), cats).error ?? "", /Video link is required/);
+  const ok = parseForm(r, form({ video_url: "https://x.test/a.mp4", status: "DRAFT", product_ref: "abc123" }), cats);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.values.sort_order, 0);
+  assert.equal(ok.values.product_ref, "abc123");
+  assert.match(parseForm(r, form({ video_url: "http://x.test/a.mp4", status: "DRAFT" }), cats).error ?? "", /https/);
+});

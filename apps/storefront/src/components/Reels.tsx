@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Play } from "lucide-react";
-import { reels, type Reel } from "@/data/reels";
+import type { Reel } from "@/data/reels";
 import { Reveal } from "@/components/motion/Reveal";
 import { ReelsModal } from "@/components/ReelsModal";
 import { staggerContainer, fadeInUp } from "@/lib/motion";
@@ -87,8 +87,9 @@ function ReelCard({ reel, onOpen }: { reel: Reel; onOpen: () => void }) {
   );
 }
 
-export function Reels() {
+export function Reels({ reels }: { reels: Reel[] }) {
   const [active, setActive] = useState<number | null>(null);
+  if (!reels.length) return null;
 
   return (
     <section className="overflow-hidden bg-white py-16 sm:py-20 dark:bg-[#231815]">

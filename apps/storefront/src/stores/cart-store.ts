@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { products, type Product } from "@/data/products";
+import type { Product } from "@/data/products";
 import { legacyProductIds } from "@/data/legacy-ids";
 
 export type CartItem = Product & { quantity: number };
@@ -13,6 +13,8 @@ type CartState = {
   removeFromCart: (productCuid: string) => void;
   updateQuantity: (productCuid: string, quantity: number) => void;
   clearCart: () => void;
+  /** Refreshes name, price and photo from the published list; drops items no longer sold when the list is complete. */
+  syncWithCatalog: (latest: Product[], complete: boolean) => void;
   openCart: () => void;
   closeCart: () => void;
   openSearch: () => void;
@@ -57,6 +59,14 @@ export const useCartStore = create<CartState>()(
         }),
 
       clearCart: () => set({ items: [] }),
+      syncWithCatalog: (latest, complete) =>
+        set((state) => ({
+          items: state.items.flatMap((item) => {
+            const fresh = latest.find((p) => p.cuid === item.cuid);
+            if (fresh) return [{ ...fresh, quantity: item.quantity }];
+            return complete ? [] : [item];
+          }),
+        })),
       openCart: () => set({ isCartOpen: true }),
       closeCart: () => set({ isCartOpen: false }),
       openSearch: () => set({ isSearchOpen: true }),
@@ -73,15 +83,12 @@ export const useCartStore = create<CartState>()(
         return { items };
       },
       partialize: (state) => ({ items: state.items }),
-      // Saved carts keep only the choice and quantity; name, price and photo are
-      // taken from the catalogue, so edited or outdated prices are not reused.
+      // The saved cart is shown first, then syncWithCatalog replaces name, price and photo
+      // with the published ones. The server prices every order itself either way.
       merge: (saved, current) => {
         const items = ((saved as { items?: CartItem[] })?.items ?? []).flatMap((item) => {
-          const product = products.find((p) => p.cuid === item.cuid);
-          // Supplier (CJ) products are not in this list and are left as saved.
-          const latest = product ?? (item.source === "cj" ? item : null);
           const quantity = Math.min(99, Math.max(1, Math.floor(Number(item.quantity)) || 1));
-          return latest ? [{ ...latest, quantity }] : [];
+          return item.cuid ? [{ ...item, quantity }] : [];
         });
         return { ...current, items };
       },

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, FileText, ImageIcon, LayoutDashboard, Newspaper, Package, ShieldCheck, ShoppingBag, Tags, Ticket, UserCog, UsersRound } from "lucide-react";
+import { Activity, FileText, ImageIcon, LayoutDashboard, Newspaper, Film, Package, ShieldCheck, ShoppingBag, Tags, Ticket, UserCog, UsersRound } from "lucide-react";
 
-const ICONS = { dashboard: LayoutDashboard, orders: ShoppingBag, customers: UsersRound, team: UserCog, audit: Activity, account: ShieldCheck, products: Package, categories: Tags, coupons: Ticket, banners: ImageIcon, pages: FileText, posts: Newspaper };
+const ICONS = { dashboard: LayoutDashboard, orders: ShoppingBag, customers: UsersRound, team: UserCog, audit: Activity, account: ShieldCheck, products: Package, categories: Tags, coupons: Ticket, banners: ImageIcon, reels: Film, pages: FileText, posts: Newspaper };
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
 export type NavGroup = { title: string; items: NavItem[] };

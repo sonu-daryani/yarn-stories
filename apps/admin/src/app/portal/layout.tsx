@@ -12,7 +12,7 @@ export default async function PortalLayout({ children }: { children: React.React
   if (can(me.role, "catalog.manage")) store.push({ href: "/portal/c/products", label: "Products", icon: "products" }, { href: "/portal/c/categories", label: "Categories", icon: "categories" });
   if (can(me.role, "coupons.manage")) store.push({ href: "/portal/c/coupons", label: "Coupons", icon: "coupons" });
   if (store.length) groups.push({ title: "Store", items: store });
-  if (can(me.role, "content.manage")) groups.push({ title: "Content", items: [{ href: "/portal/c/banners", label: "Banners", icon: "banners" }, { href: "/portal/c/pages", label: "Pages", icon: "pages" }, { href: "/portal/c/posts", label: "Blog posts", icon: "posts" }] });
+  if (can(me.role, "content.manage")) groups.push({ title: "Content", items: [{ href: "/portal/c/banners", label: "Banners", icon: "banners" }, { href: "/portal/c/reels", label: "Reels", icon: "reels" }, { href: "/portal/c/pages", label: "Pages", icon: "pages" }, { href: "/portal/c/posts", label: "Blog posts", icon: "posts" }] });
   if (can(me.role, "customers.read")) groups.push({ title: "Customers", items: [{ href: "/portal/customers", label: "Customers", icon: "customers" }] });
   const admin: NavItem[] = [];
   if (can(me.role, "team.manage")) admin.push({ href: "/portal/team", label: "Team", icon: "team" });

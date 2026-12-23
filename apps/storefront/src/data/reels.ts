@@ -1,4 +1,5 @@
 import { media } from "@/lib/media";
+import type { Product } from "@/data/products";
 export type Reel = {
   id: string;
   videoUrl: string;
@@ -6,6 +7,8 @@ export type Reel = {
   posterUrl?: string;
   caption: string;
   productCuid?: string;
+  /** The linked product, filled in by the server so the player needs no catalogue. */
+  product?: Product;
 };
 
 const video = (code: string) => media(`/reels/${code}.mp4`);

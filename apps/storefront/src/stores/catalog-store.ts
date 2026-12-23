@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Product } from "@/data/products";
 import { products as fallbackProducts } from "@/data/products";
+import { useCartStore } from "@/stores/cart-store";
 
 export type CatalogCategory = {
   id: string;
@@ -48,6 +49,7 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
           fetched: true,
           loading: false,
         });
+        useCartStore.getState().syncWithCatalog(data.products, data.products.length < size);
       } catch {
         set({
           products: fallbackProducts,

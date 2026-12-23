@@ -16,6 +16,11 @@ export async function categoryOptions(): Promise<Option[]> {
   return q<Option>("select id as value, name as label from categories order by sort_order, name");
 }
 
+// Public product ids (what the shop uses in links), for the reel's product picker.
+export async function productOptions(): Promise<Option[]> {
+  return q<Option>("select coalesce(legacy_cuid, id) as value, name as label from products where deleted_at is null order by name");
+}
+
 // Turns a database row into the strings the form inputs expect.
 export function formValues(entity: Entity, source: Record<string, unknown>): Record<string, string | boolean> {
   const row = { ...source };

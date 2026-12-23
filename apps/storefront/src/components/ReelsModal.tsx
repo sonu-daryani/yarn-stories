@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, ShoppingBag, Volume2, VolumeX, X } from "lucide-react";
 import type { Reel } from "@/data/reels";
-import { products } from "@/data/products";
 import { brand, formatPrice } from "@/lib/brand";
 
 const iconButton =
@@ -28,7 +27,7 @@ function Player({ reels, index, onChange, onClose }: PlayerProps) {
   const [paused, setPaused] = useState(false);
 
   const reel = reels[index];
-  const product = products.find((p) => p.cuid === reel.productCuid);
+  const product = reel.product;
   const go = (step: number) => onChange((index + step + reels.length) % reels.length);
 
   const togglePlay = () => {

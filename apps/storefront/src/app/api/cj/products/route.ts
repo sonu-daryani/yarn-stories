@@ -1,48 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isCjConfigured } from "@/lib/cj/config";
-import { CjApiError } from "@/lib/cj/client";
-import { fetchCjProductList } from "@/lib/cj/products";
-import { products as staticProducts } from "@/data/products";
+import { getProducts } from "@/lib/server/content";
 
 export const dynamic = "force-dynamic";
 
+// The catalogue is managed in the admin portal. The path keeps its old name so
+// installed pages and bookmarks keep working.
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const page = Number(searchParams.get("page") ?? "1");
-  const size = Number(searchParams.get("size") ?? "20");
-  const keyword = searchParams.get("keyword") ?? undefined;
+  const size = Math.min(100, Math.max(1, Number(searchParams.get("size") ?? "24") || 24));
+  const keyword = (searchParams.get("keyword") ?? "").trim().toLowerCase();
 
-  if (!isCjConfigured()) {
-    return NextResponse.json({
-      source: "static",
-      products: staticProducts,
-      total: staticProducts.length,
-      page: 1,
-      configured: false,
-    });
-  }
-
-  try {
-    const result = await fetchCjProductList({ page, size, keyword });
-    return NextResponse.json({
-      source: "cj",
-      configured: true,
-      ...result,
-    });
-  } catch (error) {
-    const message =
-      error instanceof CjApiError ? error.message : "Failed to load CJ products";
-
-    return NextResponse.json(
-      {
-        source: "static",
-        products: staticProducts,
-        total: staticProducts.length,
-        page: 1,
-        configured: true,
-        error: message,
-      },
-      { status: 200 }
-    );
-  }
+  let products = await getProducts();
+  if (keyword) products = products.filter((p) => `${p.name} ${p.category}`.toLowerCase().includes(keyword));
+  return NextResponse.json({
+    source: "static",
+    products: products.slice(0, size),
+    total: products.length,
+    page: 1,
+    configured: false,
+  });
 }

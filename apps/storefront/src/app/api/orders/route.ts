@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Your cart is empty or invalid." }, { status: 400 });
   }
 
-  const priced = priceOrder(requested);
+  const priced = await priceOrder(requested);
   if (!priced) {
     return NextResponse.json({ error: "A product in your cart is no longer available." }, { status: 400 });
   }
