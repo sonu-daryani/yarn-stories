@@ -26,7 +26,8 @@ function csp(nonce: string): string {
     `style-src 'self' 'nonce-${nonce}'`,
     `img-src 'self' data: blob: https:${dev ? " http://localhost:*" : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
+    // R2's own hostnames are always allowed, so uploads do not depend on this value being read at the edge.
+    `connect-src 'self' https://*.r2.cloudflarestorage.com${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     `media-src 'self' blob: https:${dev ? " http://localhost:*" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
