@@ -69,8 +69,9 @@ jobs:
           cache-dependency-path: apps/admin/package-lock.json
       # The root package.json declares workspaces but has no lockfile, so install each app on its own.
       - run: npm ci --workspaces=false --no-audit --no-fund
+      # Called by path: with a workspaces root, npx looks for tools at the repo root, not in the app.
       - name: Type check
-        run: npx tsc --noEmit -p .
+        run: ./node_modules/.bin/tsc --noEmit -p .
       - name: Lint
         run: npm run lint
       - name: Tests
@@ -95,11 +96,11 @@ jobs:
       # The root package.json declares workspaces but has no lockfile, so install each app on its own.
       - run: npm ci --workspaces=false --no-audit --no-fund
       - name: Type check
-        run: npx tsc --noEmit -p .
+        run: ./node_modules/.bin/tsc --noEmit -p .
       # Two react-hooks errors already exist in hero/index.tsx and shop/ShopClient.tsx.
       # Remove continue-on-error once they are fixed so lint blocks merges.
       - name: Lint
-        run: npx eslint src --ignore-pattern "src/generated/**"
+        run: ./node_modules/.bin/eslint src --ignore-pattern "src/generated/**"
         continue-on-error: true
       - name: Build
         run: npm run build
