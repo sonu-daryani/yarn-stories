@@ -24,6 +24,7 @@ model User {
   crmNotes        CrmNote[]
   tickets         SupportTicket[]
   segmentMembers  CustomerSegmentMember[]
+  loginCodes      LoginCode[]
 
   @@map("users")
 }
@@ -624,4 +625,19 @@ model EmailLog {
 
   @@index([userId, createdAt])
   @@map("email_log")
+}
+
+// One-time email codes for customer sign-in. Only a keyed hash of the code is stored.
+model LoginCode {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @map("code_hash")
+  attempts  Int       @default(0)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId, createdAt])
+  @@map("login_codes")
 }

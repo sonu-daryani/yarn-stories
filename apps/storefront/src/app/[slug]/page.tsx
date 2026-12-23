@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ContactForm } from "@/components/ContactForm";
 import { PageShell } from "@/components/PageShell";
 import { Markdown } from "@/lib/markdown";
 import { brand } from "@/lib/brand";
@@ -32,6 +33,7 @@ export default async function TextPage({ params }: Props) {
         <div className="mt-8 space-y-4 leading-relaxed text-brand-ink/90 dark:text-slate-300 [&_a]:text-brand-primary [&_a]:underline [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-brand-ink dark:[&_h2]:text-slate-100 [&_h3]:mt-6 [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6">
           <Markdown source={page.body} />
         </div>
+        {page.slug === "contact-us" && <ContactForm />}
       </article>
     </PageShell>
   );

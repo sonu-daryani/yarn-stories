@@ -14,7 +14,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = safeRedirectPath(searchParams.get("redirect"));
-  const { login, register, user, isLoading: authLoading } = useAuth();
+  const { login, verifyCode, register, user, isLoading: authLoading } = useAuth();
   const [mode, setMode] = useState<"signin" | "register">("signin");
 
   const [name, setName] = useState("");
@@ -23,6 +23,8 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [challenge, setChallenge] = useState("");
+  const [code, setCode] = useState("");
 
   if (authLoading) {
     return (
@@ -50,7 +52,34 @@ function LoginForm() {
         : await register(name, email, password);
     setLoading(false);
     if (result.ok) router.push(redirect);
-    else setError(result.error ?? (mode === "signin" ? "Login failed" : "Could not create account"));
+    else if (result.challenge) {
+      setChallenge(result.challenge);
+      setCode("");
+    } else setError(result.error ?? (mode === "signin" ? "Login failed" : "Could not create account"));
+  };
+
+  const handleCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    const result = await verifyCode(challenge, code);
+    setLoading(false);
+    if (result.ok) router.push(redirect);
+    else setError(result.error || "That code is wrong or has expired.");
+  };
+
+  // Sends a fresh code by signing in again with the same email and password.
+  const resendCode = async () => {
+    setError("");
+    setLoading(true);
+    const result = await login(email, password);
+    setLoading(false);
+    if (result.ok) router.push(redirect);
+    else if (result.challenge) {
+      setChallenge(result.challenge);
+      setCode("");
+      setError("We sent a new code.");
+    } else setError(result.error || "Could not send a new code.");
   };
 
   return (
@@ -72,6 +101,7 @@ function LoginForm() {
             <BrandLogo />
           </div>
 
+          {!challenge && (
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={mode}
@@ -90,7 +120,53 @@ function LoginForm() {
               </p>
             </motion.div>
           </AnimatePresence>
+          )}
 
+          {challenge ? (
+            <form onSubmit={handleCode} className="mt-8 space-y-5">
+              <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl dark:text-slate-100">Check your email</h1>
+              <p className="text-sm text-brand-muted">
+                We sent a 6-digit code to {email}. It expires in 10 minutes.
+              </p>
+              {error && (
+                <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                  {error}
+                </p>
+              )}
+              <FormField
+                label="Sign-in code"
+                id="code"
+                value={code}
+                onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))}
+                placeholder="123456"
+                required
+                autoComplete="one-time-code"
+              />
+              <button
+                type="submit"
+                disabled={loading || code.length !== 6}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5 text-sm font-semibold text-white uppercase transition-colors hover:bg-brand-primary-dark disabled:opacity-60"
+              >
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                Verify and sign in
+              </button>
+              <div className="flex justify-between text-sm">
+                <button type="button" onClick={resendCode} disabled={loading} className="font-medium text-brand-primary hover:underline">
+                  Send a new code
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChallenge("");
+                    setError("");
+                  }}
+                  className="text-brand-muted hover:text-brand-ink"
+                >
+                  Use a different account
+                </button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             {error && (
               <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
@@ -188,6 +264,7 @@ function LoginForm() {
               {mode === "signin" ? "Sign In" : "Create account"}
             </button>
           </form>
+          )}
 
           <p className="mt-6 text-center text-sm text-brand-muted">
             {mode === "signin" ? (

@@ -9,6 +9,7 @@ export function useAuth() {
       user: s.user,
       isLoading: s.isLoading,
       login: s.login,
+      verifyCode: s.verifyCode,
       register: s.register,
       logout: s.logout,
       updateProfile: s.updateProfile,

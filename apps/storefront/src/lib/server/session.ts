@@ -17,7 +17,7 @@ const DUMMY_HASH = hashPassword("no-account-with-this-email");
  * Stateless HMAC-signed session cookie. Payload is `<userId>.<expiry>`,
  * signed with SESSION_SECRET. In a real app you'd use a KV/Redis store.
  */
-function getSecret(): string {
+export function getSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (secret) return secret;
   if (process.env.NODE_ENV === "production") {

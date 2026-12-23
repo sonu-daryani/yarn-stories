@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveOrder, type OrderCustomer } from "@/lib/server/db";
 import { readObject, text } from "@/lib/server/input";
+import { pendingOrderMessage, sendEmail, withImages } from "@/lib/server/mailer";
 import { priceOrder } from "@/lib/server/pricing";
 import { clientAddress, rateLimited } from "@/lib/server/rate-limit";
 import { getCurrentUser } from "@/lib/server/session";
@@ -53,7 +54,21 @@ export async function POST(request: NextRequest) {
   const user = await getCurrentUser();
   try {
     const order = await saveOrder({ clientRef, userId: user?.id ?? null, customer, ...priced });
-    return NextResponse.json({ ...order, subtotal: priced.subtotal, deliveryFee: priced.deliveryFee });
+    // Only a brand-new order sends mail, not each edit. The per-address limit stops
+    // someone from using checkout to flood another person's inbox.
+    if (order.created && !rateLimited("order-mail", email.toLowerCase(), 3, 60 * 60 * 1000)) {
+      await sendEmail(
+        pendingOrderMessage(await withImages({
+          orderNumber: order.orderNumber,
+          total: order.total,
+          subtotal: priced.subtotal,
+          deliveryFee: priced.deliveryFee,
+          lines: priced.lines,
+          customer,
+        }))
+      );
+    }
+    return NextResponse.json({ orderNumber: order.orderNumber, total: order.total, subtotal: priced.subtotal, deliveryFee: priced.deliveryFee });
   } catch {
     return NextResponse.json({ error: "Could not save the order. Please try again." }, { status: 409 });
   }

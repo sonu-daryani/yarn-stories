@@ -4,7 +4,7 @@ import { adminUrl } from "./config";
 import { randomToken, sha256Hex } from "./crypto";
 import { q } from "./db";
 
-const INVITE_HOURS = 48;
+export const INVITE_HOURS = 48;
 
 export type InviteRow = { id: string; email: string; role: string };
 

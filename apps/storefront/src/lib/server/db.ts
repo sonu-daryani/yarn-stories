@@ -90,6 +90,10 @@ function ready(): Promise<void> {
       ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS lines jsonb;
       ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS subtotal numeric(12,2) NOT NULL DEFAULT 0;
       ALTER TABLE ${S}.orders ADD COLUMN IF NOT EXISTS delivery_fee numeric(12,2) NOT NULL DEFAULT 0;
+      CREATE TABLE IF NOT EXISTS ${S}.login_codes (
+        id text PRIMARY KEY, user_id text NOT NULL REFERENCES ${S}.users(id) ON DELETE CASCADE,
+        code_hash text NOT NULL, attempts integer NOT NULL DEFAULT 0, expires_at timestamptz NOT NULL,
+        used_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());
     `);
   })().catch((error) => {
     globalForPg.pgReady = undefined; // try again on the next request
@@ -254,7 +258,7 @@ export async function saveOrder(o: {
   lines: OrderLine[];
   subtotal: number;
   deliveryFee: number;
-}): Promise<{ orderNumber: string; total: number }> {
+}): Promise<{ orderNumber: string; total: number; created: boolean }> {
   const total = o.subtotal + o.deliveryFee;
   const items = o.lines.reduce((n, l) => n + l.quantity, 0);
   const [updated] = await query<{ order_number: string }>(
@@ -262,7 +266,7 @@ export async function saveOrder(o: {
      WHERE client_ref = $1 AND status = 'Pending' RETURNING order_number`,
     [o.clientRef, o.userId, JSON.stringify(o.customer), JSON.stringify(o.lines), o.subtotal, o.deliveryFee, total, items]
   );
-  if (updated) return { orderNumber: updated.order_number, total };
+  if (updated) return { orderNumber: updated.order_number, total, created: false };
 
   const number = orderNumber();
   const [created] = await query<{ order_number: string }>(
@@ -273,7 +277,7 @@ export async function saveOrder(o: {
   );
   // A reference whose order has moved past Pending is not reused.
   if (!created) throw new Error("Order reference already used");
-  return { orderNumber: created.order_number, total };
+  return { orderNumber: created.order_number, total, created: true };
 }
 
 // ---- passwords ------------------------------------------------------------

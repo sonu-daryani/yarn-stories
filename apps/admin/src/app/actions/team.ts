@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { audit } from "@/server/audit";
 import { requirePermission } from "@/server/dal";
 import { exec, q } from "@/server/db";
-import { createInvite } from "@/server/invites";
+import { createInvite, INVITE_HOURS } from "@/server/invites";
+import { inviteMessage, sendEmail } from "@/server/mailer";
 import { INVITABLE_ROLES } from "@/server/permissions";
 import { requestMeta } from "@/server/request";
 import { revokeAllSessions } from "@/server/session";
@@ -36,7 +37,10 @@ export async function inviteAction(_: TeamState, form: FormData): Promise<TeamSt
   const link = await createInvite(email, role, me.adminId);
   await audit({ action: "admin.invited", actorId: me.adminId, targetType: "admin_invite", ip, diff: { email, role } });
   revalidatePath("/portal/team");
-  return { ok: `Invite created for ${email}. Send them this link. It works once and expires in 48 hours.`, link };
+  const emailed = await sendEmail(inviteMessage({ email, role, link, hours: INVITE_HOURS, invitedBy: me.name }));
+  // The link is shown only when the email could not go out, so the inviter can pass it on by hand.
+  if (emailed) return { ok: `Invite emailed to ${email}. The link works once and expires in ${INVITE_HOURS} hours.` };
+  return { ok: `Invite created for ${email}, but the email could not be sent. Send them this link. It works once and expires in ${INVITE_HOURS} hours.`, link };
 }
 
 export async function setActiveAction(_: TeamState, form: FormData): Promise<TeamState> {
