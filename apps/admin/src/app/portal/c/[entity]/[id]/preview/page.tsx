@@ -6,6 +6,7 @@ import { entityPage } from "@/server/content-view";
 import { q } from "@/server/db";
 import { hasStatus } from "@/server/entities";
 import { formatMoney } from "@/server/format";
+import { Markdown } from "@/lib/markdown";
 
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
@@ -60,7 +61,7 @@ function Body({ entity, row }: { entity: string; row: Row }) {
     case "coupons":
       return <div className="pv-pill"><b>{str(row.code)}</b><span>{row.discount_type === "PERCENT" ? `${row.discount_value}% off` : `${formatMoney(Number(row.discount_value) / 100)} off`}</span></div>;
     default:
-      return <article className="pv-article"><h2>{str(row.title)}</h2><div>{str(row.body)}</div></article>;
+      return <article className="pv-article"><h1>{str(row.title)}</h1><div className="prose"><Markdown source={str(row.body)} /></div></article>;
   }
 }
 

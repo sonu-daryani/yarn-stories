@@ -6,14 +6,17 @@ import { Fragment, type ReactNode } from "react";
 
 const safeHref = (h: string) => /^(\/(?!\/)|https:\/\/|mailto:|tel:|#)/.test(h);
 
+// Editors write \* and \_ for literal characters; show them without the backslash.
+const unescape = (t: string) => t.replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, "$1");
+
 function inline(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)|(?:\*\*|__)([^*_]+)(?:\*\*|__)|(?:\*|\b_)([^*_]+)(?:\*|_\b)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m.index > last) out.push(unescape(text.slice(last, m.index)));
     const k = `${key}-${i++}`;
     if (m[1] !== undefined) {
       out.push(safeHref(m[2]) ? (
@@ -23,13 +26,13 @@ function inline(text: string, key: string): ReactNode[] {
     else out.push(<em key={k}>{m[4]}</em>);
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(unescape(text.slice(last)));
   return out;
 }
 
 export function Markdown({ source }: { source: string }) {
   const blocks: ReactNode[] = [];
-  const lines = source.replace(/\r\n/g, "\n").split("\n");
+  const lines = source.replace(/\r\n/g, "\n").split("\n").map((l) => l.replace(/\s+$/, ""));
   let i = 0;
   let n = 0;
   while (i < lines.length) {

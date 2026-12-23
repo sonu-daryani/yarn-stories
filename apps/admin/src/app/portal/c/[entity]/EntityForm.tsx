@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { saveEntityAction, type ContentState } from "@/app/actions/content";
 import type { Field, Option } from "@/server/entities";
 import { MediaInput } from "./MediaInput";
+import { RichText } from "./RichText";
 
 type Props = {
   entity: string;
@@ -30,6 +31,15 @@ export function EntityForm({ entity, label, id, fields, values, categories, prod
       {fields.map((f) => {
         const options = f.options === "categories" ? categories.filter((c) => c.value !== id) : f.options === "products" ? products : f.options;
         const v = typed ? (f.kind === "checkbox" ? typed[f.name] === "on" : typed[f.name]) : values[f.name];
+        if (f.kind === "richtext") {
+          return (
+            <div key={f.name} className={`field ${f.wide ? "wide" : ""}`}>
+              <span>{f.label}{f.required && <b className="req"> *</b>}</span>
+              <RichText name={f.name} value={String(v ?? "")} />
+              {f.help && <small>{f.help}</small>}
+            </div>
+          );
+        }
         if (f.kind === "media" || f.kind === "images") {
           return (
             <div key={f.name} className={`field ${f.wide ? "wide" : ""}`}>

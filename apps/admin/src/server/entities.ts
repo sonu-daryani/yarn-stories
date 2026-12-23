@@ -5,7 +5,7 @@ import type { Permission } from "./permissions";
 // file, never from the request.
 
 export type Option = { value: string; label: string };
-export type FieldKind = "text" | "textarea" | "number" | "money" | "select" | "checkbox" | "datetime" | "images" | "media";
+export type FieldKind = "text" | "textarea" | "number" | "money" | "select" | "checkbox" | "datetime" | "images" | "media" | "richtext";
 
 export type Field = {
   name: string;
@@ -175,7 +175,7 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "title", label: "Title", kind: "text", required: true, max: 140 },
       { name: "slug", label: "URL name", kind: "text", slugFrom: "title", max: 80, help: "The page address is ksyarntales.com/this-name. Policy pages: privacy-policy, terms-and-conditions, shipping-policy, refund-and-return-policy." },
       { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
-      { name: "body", label: "Content", kind: "textarea", required: true, max: 60000, wide: true, help: "Markdown: # heading, **bold**, - list, [text](link)." },
+      { name: "body", label: "Content", kind: "richtext", required: true, max: 60000, wide: true },
       { name: "meta_title", label: "Search title", kind: "text", max: 70 },
       { name: "meta_description", label: "Search description", kind: "textarea", max: 170, wide: true },
     ],
@@ -192,7 +192,7 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
       { name: "image_url", label: "Cover image", kind: "media", col: "cover_id", wide: true },
       { name: "excerpt", label: "Short summary", kind: "textarea", max: 400, wide: true },
-      { name: "body", label: "Story", kind: "textarea", required: true, max: 100000, wide: true, help: "Markdown: # heading, **bold**, - list, [text](link)." },
+      { name: "body", label: "Story", kind: "richtext", required: true, max: 100000, wide: true },
       { name: "meta_title", label: "Search title", kind: "text", max: 70 },
       { name: "meta_description", label: "Search description", kind: "textarea", max: 170, wide: true },
     ],
@@ -252,7 +252,7 @@ export function parseForm(entity: Entity, get: (name: string) => string, categor
       continue;
     }
     let text = raw.trim();
-    if (f.kind === "textarea" || f.kind === "text" || f.kind === "media") {
+    if (f.kind === "textarea" || f.kind === "richtext" || f.kind === "text" || f.kind === "media") {
       if (f.max && text.length > f.max) return { values, error: `${label} is too long (${f.max} characters at most).` };
     }
     if (f.upper) text = text.toUpperCase();
@@ -263,7 +263,7 @@ export function parseForm(entity: Entity, get: (name: string) => string, categor
       continue;
     }
     switch (f.kind) {
-      case "text": case "textarea": values[f.name] = text; break;
+      case "text": case "textarea": case "richtext": values[f.name] = text; break;
       case "media":
         if (!isSafeUrl(text)) return { values, error: `${label} must be a full https link.` };
         values[f.name] = text;
