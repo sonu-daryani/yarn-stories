@@ -1,0 +1,77 @@
+name: Deploy pipeline
+
+# On every push to main: run the checks, apply new database migrations to
+# production, then confirm both sites answer. Vercel builds the apps from the
+# same push on its own.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  migrate:
+    name: Apply migrations to production
+    needs: checks
+    runs-on: ubuntu-latest
+    # Add required reviewers on this environment in the repository settings to
+    # make every production migration wait for a click.
+    environment: production
+    env:
+      # Direct (not pooled) connection string of the ks_migrator role.
+      DIRECT_URL: ${{ secrets.PROD_DIRECT_URL }}
+    defaults:
+      run:
+        working-directory: packages/db
+    steps:
+      - name: Check the secret is set
+        run: |
+          if [ -z "$DIRECT_URL" ]; then
+            echo "::error::Add the PROD_DIRECT_URL secret to the 'production' environment."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Pending migrations
+        run: npx prisma migrate status || true
+      - name: Apply
+        run: npx prisma migrate deploy
+      - name: Confirm up to date
+        run: npx prisma migrate status
+
+  smoke:
+    name: Smoke test live sites
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      # Vercel needs a minute or two to finish building, so each check retries.
+      - name: Storefront answers
+        run: |
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://ksyarntales.com/) && [ "$code" = 200 ] && exit 0
+            echo "attempt $i: $code"; sleep 20
+          done
+          exit 1
+      - name: Storefront API is reachable
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://ksyarntales.com/api/auth/login -H 'content-type: application/json' -d '{}')
+          echo "login endpoint: $code"; [ "$code" = 400 ]
+      - name: Admin sign-in page answers
+        run: |
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://admin.ksyarntales.com/login) && [ "$code" = 200 ] && exit 0
+            echo "attempt $i: $code"; sleep 20
+          done
+          exit 1

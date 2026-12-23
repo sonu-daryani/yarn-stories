@@ -28,7 +28,6 @@ export type MailOrder = {
 type Message = { to: string; subject: string; html: string; text: string; replyTo?: string };
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const INK = "#4a2f27";
 const MUTED = "#80665d";
 const LINE = "#efe3da";
 const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";

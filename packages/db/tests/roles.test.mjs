@@ -61,6 +61,10 @@ const allowed = [
   [S, "select id, slug, price_minor from products where status = 'PUBLISHED' and deleted_at is null"],
   [A, "insert into audit_log(id, action) values ('l2', 'login')"],
   [A, "select * from audit_log"],
+  [S, "insert into login_codes(id, user_id, code_hash, expires_at) values ('lc1', 'u1', 'hash', now() + interval '10 minutes')"],
+  [S, "update login_codes set attempts = attempts + 1, used_at = now() where id = 'lc1'"],
+  [S, "select user_id, code_hash from login_codes where id = 'lc1'"],
+  [S, "delete from login_codes where created_at < now() - interval '1 day'"],
 ];
 
 const denied = [
@@ -97,6 +101,10 @@ const denied = [
   [A, "delete from admin_users"],
   [A, "drop table banners"],
   [A, "create table x(a int)"],
+  // A code can be counted and marked used, but its hash and expiry cannot be rewritten.
+  [S, "update login_codes set code_hash = 'x' where id = 'lc1'"],
+  [S, "update login_codes set expires_at = now() + interval '1 year' where id = 'lc1'"],
+  [A, "select * from login_codes"],
 ];
 
 for (const [role, sql] of allowed) {
