@@ -33,13 +33,14 @@ jobs:
       run:
         working-directory: packages/db
     steps:
+      - uses: actions/checkout@v4
+      # After checkout: the job's working directory does not exist before it.
       - name: Check the secret is set
         run: |
           if [ -z "$DIRECT_URL" ]; then
             echo "::error::Add the PROD_DIRECT_URL secret to the 'production' environment."
             exit 1
           fi
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
