@@ -21,6 +21,7 @@ export type Field = {
   slugFrom?: string;
   wide?: boolean;
   upper?: boolean;
+  accept?: "image" | "video"; // what the upload picker takes for media and images fields
 };
 
 export type Column = { key: string; label: string; fmt?: "money" | "date" | "status" | "bool" | "text" };
@@ -68,7 +69,7 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "stock", label: "In stock", kind: "number", min: 0, help: "Leave empty if you do not track stock." },
       { name: "sort_order", label: "Sort order", kind: "number", help: "Lower numbers come first." },
       { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
-      { name: "image_urls", label: "Image links", kind: "images", wide: true, help: "One https link per line. The first one is the main photo." },
+      { name: "image_urls", label: "Photos", kind: "images", wide: true, help: "JPG, PNG or WebP, up to 10 MB each, up to 8. The first one is the main photo." },
       { name: "description", label: "Description", kind: "textarea", blank: true, max: 4000, wide: true },
     ],
     listSql: `select p.id, p.name, p.price_minor, p.badge, p.status::text as status, p.stock, c.name as category
@@ -87,7 +88,7 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "parent_id", label: "Parent category", kind: "select", options: "categories" },
       { name: "sort_order", label: "Sort order", kind: "number" },
       { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
-      { name: "image_url", label: "Image link", kind: "media", col: "image_id", wide: true },
+      { name: "image_url", label: "Image", kind: "media", col: "image_id", wide: true },
       { name: "description", label: "Description", kind: "textarea", max: 1000, wide: true },
     ],
     listSql: `select c.id, c.name, c.icon, c.status::text as status, c.sort_order, (select count(*) from products p where p.category_id = c.id and p.deleted_at is null) as products
@@ -138,7 +139,7 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "title", label: "Headline", kind: "text", required: true, max: 120 },
       { name: "highlight", label: "Highlighted words", kind: "text", max: 60 },
       { name: "subtitle", label: "Sub-headline", kind: "textarea", max: 300, wide: true },
-      { name: "image_url", label: "Image link", kind: "media", col: "image_id", wide: true },
+      { name: "image_url", label: "Image", kind: "media", col: "image_id", wide: true },
       { name: "image_alt", label: "Image description", kind: "text", max: 140 },
       { name: "cta_label", label: "Button text", kind: "text", max: 40 },
       { name: "cta_url", label: "Button link", kind: "text", max: 300, help: "A path like /shop or a full https link." },
@@ -156,8 +157,8 @@ export const ENTITIES: Record<string, Entity> = {
     key: "reels", label: "reel", plural: "Reels", table: "reels", permission: "content.manage", titleField: "caption",
     remove: "hard", hasUpdated: true,
     fields: [
-      { name: "video_url", label: "Video link", kind: "media", col: "video_id", required: true, wide: true, help: "A link to an .mp4 file. It plays muted on hover and with sound when opened." },
-      { name: "poster_url", label: "Cover image link", kind: "media", col: "poster_id", wide: true, help: "Shown before the video loads. The first frame is used when empty." },
+      { name: "video_url", label: "Video", kind: "media", accept: "video", col: "video_id", required: true, wide: true, help: "MP4, WebM or MOV, up to 100 MB. Vertical 9:16 looks best. It plays muted on hover and with sound when opened." },
+      { name: "poster_url", label: "Cover image", kind: "media", accept: "image", col: "poster_id", wide: true, help: "Shown before the video loads. The first frame is used when empty." },
       { name: "caption", label: "Caption", kind: "text", max: 120, wide: true },
       { name: "product_ref", label: "Shop this product", kind: "select", options: "products", help: "Adds a Shop button under the video." },
       { name: "sort_order", label: "Sort order", kind: "number" },
@@ -189,7 +190,7 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "title", label: "Title", kind: "text", required: true, max: 160 },
       { name: "slug", label: "URL name", kind: "text", slugFrom: "title", max: 80 },
       { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
-      { name: "image_url", label: "Cover image link", kind: "media", col: "cover_id", wide: true },
+      { name: "image_url", label: "Cover image", kind: "media", col: "cover_id", wide: true },
       { name: "excerpt", label: "Short summary", kind: "textarea", max: 400, wide: true },
       { name: "body", label: "Story", kind: "textarea", required: true, max: 100000, wide: true, help: "Markdown: # heading, **bold**, - list, [text](link)." },
       { name: "meta_title", label: "Search title", kind: "text", max: 70 },

@@ -1,6 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/server/cookie-names";
 
+// The bucket the browser uploads to. Only the origin goes in the policy.
+const uploadOrigin = (() => {
+  try {
+    return process.env.R2_ENDPOINT ? new URL(process.env.R2_ENDPOINT).origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 const canonicalHost = (() => {
   try {
     return new URL(process.env.NEXT_PUBLIC_ADMIN_URL ?? "").host;
@@ -15,9 +24,10 @@ function csp(nonce: string): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'nonce-${nonce}'`,
-    "img-src 'self' data: blob: https:",
+    `img-src 'self' data: blob: https:${dev ? " http://localhost:*" : ""}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
+    `media-src 'self' blob: https:${dev ? " http://localhost:*" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

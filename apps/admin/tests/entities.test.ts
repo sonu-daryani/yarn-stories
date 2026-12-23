@@ -74,7 +74,7 @@ test("every entity column the saver uses is declared in its field list", () => {
 
 test("reel form: video required, empty sort order becomes 0", () => {
   const r = ENTITIES.reels;
-  assert.match(parseForm(r, form({ status: "DRAFT" }), cats).error ?? "", /Video link is required/);
+  assert.match(parseForm(r, form({ status: "DRAFT" }), cats).error ?? "", /Video is required/);
   const ok = parseForm(r, form({ video_url: "https://x.test/a.mp4", status: "DRAFT", product_ref: "abc123" }), cats);
   assert.equal(ok.error, undefined);
   assert.equal(ok.values.sort_order, 0);

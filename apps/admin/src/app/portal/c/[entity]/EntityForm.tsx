@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { saveEntityAction, type ContentState } from "@/app/actions/content";
 import type { Field, Option } from "@/server/entities";
+import { MediaInput } from "./MediaInput";
 
 type Props = {
   entity: string;
@@ -29,6 +30,15 @@ export function EntityForm({ entity, label, id, fields, values, categories, prod
       {fields.map((f) => {
         const options = f.options === "categories" ? categories.filter((c) => c.value !== id) : f.options === "products" ? products : f.options;
         const v = typed ? (f.kind === "checkbox" ? typed[f.name] === "on" : typed[f.name]) : values[f.name];
+        if (f.kind === "media" || f.kind === "images") {
+          return (
+            <div key={f.name} className={`field ${f.wide ? "wide" : ""}`}>
+              <span>{f.label}{f.required && <b className="req"> *</b>}</span>
+              <MediaInput name={f.name} value={String(v ?? "")} multiple={f.kind === "images"} accept={f.accept ?? "image"} required={f.required} />
+              {f.help && <small>{f.help}</small>}
+            </div>
+          );
+        }
         return (
           <label key={f.name} className={`field ${f.wide ? "wide" : ""} ${f.kind === "checkbox" ? "check" : ""}`}>
             {f.kind === "checkbox" ? (
@@ -39,8 +49,8 @@ export function EntityForm({ entity, label, id, fields, values, categories, prod
             ) : (
               <>
                 <span>{f.label}{f.required && <b className="req"> *</b>}</span>
-                {f.kind === "textarea" || f.kind === "images" ? (
-                  <textarea name={f.name} defaultValue={String(v ?? "")} rows={f.kind === "images" ? 4 : f.name === "body" ? 14 : 4} maxLength={f.max} required={f.required} />
+                {f.kind === "textarea" ? (
+                  <textarea name={f.name} defaultValue={String(v ?? "")} rows={f.name === "body" ? 14 : 4} maxLength={f.max} required={f.required} />
                 ) : f.kind === "select" ? (
                   <select name={f.name} defaultValue={String(v ?? "")} required={f.required}>
                     {!f.required && <option value="">None</option>}
@@ -51,7 +61,7 @@ export function EntityForm({ entity, label, id, fields, values, categories, prod
                 ) : (
                   <input
                     name={f.name}
-                    type={f.kind === "number" ? "number" : f.kind === "media" ? "url" : "text"}
+                    type={f.kind === "number" ? "number" : "text"}
                     inputMode={f.kind === "money" ? "decimal" : undefined}
                     defaultValue={String(v ?? "")}
                     maxLength={f.max}

@@ -22,7 +22,12 @@ Sign-in is built: email and password, then a 6-digit authenticator code, then a 
 - Content: banners, pages (Markdown), blog posts.
 - Products and categories can be filled from the shop's current catalog with Import current catalog on the Products page.
 - Saving content writes to the database and adds a row to `revalidation_outbox`. The storefront does not read any of this yet: it still serves its built-in catalog until it is switched to the database.
-- Image fields take https links for now. Uploads (R2) come later.
+- Photos, covers and reel videos are uploaded from the browser straight to the R2 bucket with a short-lived signed link (images up to 10 MB, videos up to 100 MB). "or use a link" is still there as a fallback.
+- Set `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PUBLIC_BASE_URL` on the admin project, and give the bucket this CORS rule:
+
+  ```json
+  [{ "AllowedOrigins": ["https://admin.ksyarntales.com"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
+  ```
 
 ## How sign-in works
 
