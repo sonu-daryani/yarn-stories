@@ -173,7 +173,7 @@ export const ENTITIES: Record<string, Entity> = {
     remove: "soft", hasUpdated: true, hasPublished: true,
     fields: [
       { name: "title", label: "Title", kind: "text", required: true, max: 140 },
-      { name: "slug", label: "URL name", kind: "text", slugFrom: "title", max: 80 },
+      { name: "slug", label: "URL name", kind: "text", slugFrom: "title", max: 80, help: "The page address is ksyarntales.com/this-name. Policy pages: privacy-policy, terms-and-conditions, shipping-policy, refund-and-return-policy." },
       { name: "status", label: "Status", kind: "select", options: STATUS, required: true },
       { name: "body", label: "Content", kind: "textarea", required: true, max: 60000, wide: true, help: "Markdown: # heading, **bold**, - list, [text](link)." },
       { name: "meta_title", label: "Search title", kind: "text", max: 70 },
@@ -232,6 +232,9 @@ export function formatLocalDate(value: unknown): string {
 
 export const isSafeUrl = (u: string) => /^https:\/\/[^\s]+$/.test(u) && u.length <= 500;
 export const isSafeLink = (u: string) => (/^\/[^\s/\\][^\s]*$/.test(u) || u === "/" || isSafeUrl(u)) && u.length <= 300;
+
+// First URL segments the storefront already serves, so a page with one of these names could never be reached.
+export const RESERVED_PAGE_SLUGS = new Set(["shop", "products", "account", "checkout", "login", "api", "sitemap-xml", "robots-txt", "manifest-webmanifest", "icon", "apple-icon", "_next"]);
 
 export type Parsed = { values: Record<string, unknown>; error?: string };
 
@@ -299,6 +302,8 @@ export function parseForm(entity: Entity, get: (name: string) => string, categor
     if (f.name === "code" && !/^[A-Z0-9_-]{3,32}$/.test(text)) return { values, error: "The code can use letters, numbers, dash and underscore (3 to 32 characters)." };
   }
   const slugField = entity.fields.find((f) => f.slugFrom);
+  const reservedSlug = entity.key === "pages" && slugField ? slugify(String(values[slugField.name] || values[slugField.slugFrom!] || "")) : "";
+  if (reservedSlug && RESERVED_PAGE_SLUGS.has(reservedSlug)) return { values, error: `"${reservedSlug}" is used by the shop itself. Pick another URL name.` };
   if (slugField) {
     const given = String(values[slugField.name] ?? "");
     const slug = slugify(given || String(values[slugField.slugFrom!] ?? ""));

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { reels } from "@/data/reels";
+import { sitePages } from "@/data/pages";
 import { heroSlides } from "@/components/hero/hero-data";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   return NextResponse.json({
     reels: reels.map((r) => ({ videoUrl: r.videoUrl, posterUrl: r.posterUrl ?? null, caption: r.caption, productCuid: r.productCuid ?? null })),
+    pages: sitePages,
     slides: heroSlides.map((s) => ({
       eyebrow: s.eyebrow, title: s.title, highlight: s.highlight, description: s.description, image: s.image, imageAlt: s.imageAlt,
       ctaPrimary: s.ctaPrimary, ctaSecondary: s.ctaSecondary,

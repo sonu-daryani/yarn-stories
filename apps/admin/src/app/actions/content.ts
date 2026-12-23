@@ -161,6 +161,7 @@ type CatalogResponse = {
 };
 type SiteContent = {
   reels: { videoUrl: string; posterUrl: string | null; caption: string; productCuid: string | null }[];
+  pages?: { slug: string; title: string; body: string; metaDescription: string }[];
   slides: { eyebrow: string; title: string; highlight: string; description: string; image: string; imageAlt: string; ctaPrimary: { label: string; href: string }; ctaSecondary: { label: string; href: string } }[];
 };
 type ProductResponse = {
@@ -198,6 +199,14 @@ export async function importCatalogAction(): Promise<void> {
       );
       addedOther += res.rowCount ?? 0;
     }
+    for (const p of site.pages ?? []) {
+      const res = await c.query(
+        `insert into pages (id, slug, title, body, meta_description, status, published_at, updated_at, updated_by_id)
+         values ($1, $2, $3, $4, $5, 'PUBLISHED', now(), now(), $6) on conflict (slug) do nothing`,
+        [randomUUID(), p.slug.slice(0, 80), p.title.slice(0, 140), p.body.slice(0, 60000), p.metaDescription.slice(0, 170), me.adminId],
+      );
+      addedOther += res.rowCount ?? 0;
+    }
     for (const [i, s] of (site.slides ?? []).entries()) {
       const res = await c.query(
         `insert into banners (id, position, eyebrow, title, highlight, subtitle, image_id, image_alt, cta_label, cta_url, cta2_label, cta2_url, theme, sort_order, status, published_at, updated_at, updated_by_id)
@@ -231,6 +240,6 @@ export async function importCatalogAction(): Promise<void> {
     }
   });
   await audit({ action: "products.imported", actorId: me.adminId, ip, diff: { added, reelsAndBanners: addedOther } });
-  for (const k of ["products", "categories", "reels", "banners"]) revalidatePath(`/portal/c/${k}`);
+  for (const k of ["products", "categories", "reels", "banners", "pages"]) revalidatePath(`/portal/c/${k}`);
   redirect(`/portal/c/products?imported=${added}&other=${addedOther}`);
 }

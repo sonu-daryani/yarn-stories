@@ -81,3 +81,11 @@ test("reel form: video required, empty sort order becomes 0", () => {
   assert.equal(ok.values.product_ref, "abc123");
   assert.match(parseForm(r, form({ video_url: "http://x.test/a.mp4", status: "DRAFT" }), cats).error ?? "", /https/);
 });
+
+test("page URL names cannot take over shop routes", () => {
+  const p = ENTITIES.pages;
+  const base = { title: "Shop", body: "x", status: "DRAFT" };
+  assert.match(parseForm(p, form({ ...base, slug: "shop" }), cats).error ?? "", /used by the shop/);
+  assert.match(parseForm(p, form({ ...base, slug: "", title: "Account" }), cats).error ?? "", /used by the shop/);
+  assert.equal(parseForm(p, form({ ...base, slug: "privacy-policy" }), cats).error, undefined);
+});

@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Reveal } from "@/components/motion/Reveal";
 import { fadeInUp } from "@/lib/motion";
 import { brand, whatsappUrl } from "@/lib/brand";
+import { HelpLinks } from "@/components/HelpLinks";
 
 const footerLinks = {
   Shop: [
@@ -28,7 +30,7 @@ export function Footer() {
   return (
     <footer className="border-t border-white/10 bg-brand-ink text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <Reveal variants={fadeInUp} className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <Reveal variants={fadeInUp} className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <BrandLogo variant="light" size="h-16 w-60" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed">
@@ -37,7 +39,9 @@ export function Footer() {
           </div>
 
           {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
+            <Fragment key={title}>
+            {title === "Contact" && <HelpLinks />}
+            <div>
               <h3 className="text-sm font-semibold text-white">{title}</h3>
               <ul className="mt-4 space-y-2">
                 {links.map((link) => (
@@ -49,6 +53,7 @@ export function Footer() {
                 ))}
               </ul>
             </div>
+            </Fragment>
           ))}
         </Reveal>
 

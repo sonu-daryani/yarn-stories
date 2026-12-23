@@ -2,6 +2,7 @@ import type { Product } from "@/data/products";
 import { categories as staticCategories, products as staticProducts } from "@/data/products";
 import { reels as staticReels, type Reel } from "@/data/reels";
 import { heroSlides as staticSlides, type HeroSlide } from "@/components/hero/hero-data";
+import { sitePages, type SitePage } from "@/data/pages";
 import { dbQuery, dbSchema } from "@/lib/server/db";
 
 // Everything the shop shows that the owner edits in the admin portal. Each reader
@@ -180,5 +181,59 @@ export async function getDeals(): Promise<DealsContent | null> {
   } catch (error) {
     console.error("content read failed, using built-in content:", error);
     return null;
+  }
+}
+
+// Shop pages (privacy policy and so on). A page published in the admin portal wins over the
+// built-in text with the same URL name; slugs that were never added there fall back.
+export async function getPage(slug: string): Promise<SitePage | null> {
+  const builtIn = sitePages.find((p) => p.slug === slug) ?? null;
+  try {
+    const [row] = await dbQuery<{ slug: string; title: string; body: string; meta_description: string | null }>(
+      `select slug, title, body, meta_description from ${T("pages")} where slug = $1 and status = 'PUBLISHED' and deleted_at is null`,
+      [slug],
+    );
+    if (row) return { slug: row.slug, title: row.title, body: row.body, metaDescription: row.meta_description ?? builtIn?.metaDescription ?? "" };
+    // Unpublished or removed in the admin on purpose: do not fall back to the built-in text.
+    const [hidden] = await dbQuery<{ n: string }>(`select count(*) as n from ${T("pages")} where slug = $1`, [slug]);
+    return Number(hidden.n) > 0 ? null : builtIn;
+  } catch (error) {
+    console.error("content read failed, using built-in content:", error);
+    return builtIn;
+  }
+}
+
+/** Slugs of every page that is live, for the sitemap. */
+export async function getPageSlugs(): Promise<string[]> {
+  const slugs = new Set(sitePages.map((p) => p.slug));
+  try {
+    for (const r of await dbQuery<{ slug: string; status: string; deleted_at: Date | null }>(`select slug, status::text, deleted_at from ${T("pages")}`)) {
+      if (r.status === "PUBLISHED" && !r.deleted_at) slugs.add(r.slug);
+      else slugs.delete(r.slug);
+    }
+  } catch (error) {
+    console.error("content read failed, using built-in content:", error);
+  }
+  return [...slugs];
+}
+
+/** Pages linked from the footer: everything live, built-in order first, then the rest by title. */
+export async function getFooterPages(): Promise<{ slug: string; title: string }[]> {
+  const builtIn = sitePages.map((p) => ({ slug: p.slug, title: p.title.replace("Frequently asked questions", "FAQ") }));
+  try {
+    const rows = await dbQuery<{ slug: string; title: string; status: string; deleted_at: Date | null }>(`select slug, title, status::text, deleted_at from ${T("pages")}`);
+    const bySlug = new Map(builtIn.map((p) => [p.slug, p]));
+    for (const r of rows) {
+      if (r.status === "PUBLISHED" && !r.deleted_at) bySlug.set(r.slug, { slug: r.slug, title: r.title });
+      else bySlug.delete(r.slug);
+    }
+    const order = builtIn.map((p) => p.slug);
+    return [...bySlug.values()].sort((a, b) => {
+      const ia = order.indexOf(a.slug), ib = order.indexOf(b.slug);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.title.localeCompare(b.title);
+    });
+  } catch (error) {
+    console.error("content read failed, using built-in content:", error);
+    return builtIn;
   }
 }
