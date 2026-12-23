@@ -5,7 +5,7 @@ import { audit } from "@/server/audit";
 import { requirePermission } from "@/server/dal";
 import { exec, q } from "@/server/db";
 import { createInvite, INVITE_HOURS } from "@/server/invites";
-import { inviteMessage, sendEmail } from "@/server/mailer";
+import { inviteMessage, mailConfigured, sendEmail } from "@/server/mailer";
 import { INVITABLE_ROLES } from "@/server/permissions";
 import { requestMeta } from "@/server/request";
 import { revokeAllSessions } from "@/server/session";
@@ -34,13 +34,36 @@ export async function inviteAction(_: TeamState, form: FormData): Promise<TeamSt
   const [existing] = await q("select 1 from admin_users where email = $1", [email]);
   if (existing) return { error: "That person already has an account." };
 
+  return deliverInvite(me, email, role, ip, "admin.invited");
+}
+
+// Creates a fresh link (an older unused one stops working) and emails it.
+async function deliverInvite(me: { adminId: string; name: string }, email: string, role: string, ip: string | null, action: string): Promise<TeamState> {
   const link = await createInvite(email, role, me.adminId);
-  await audit({ action: "admin.invited", actorId: me.adminId, targetType: "admin_invite", ip, diff: { email, role } });
+  await audit({ action, actorId: me.adminId, targetType: "admin_invite", ip, diff: { email, role } });
   revalidatePath("/portal/team");
   const emailed = await sendEmail(inviteMessage({ email, role, link, hours: INVITE_HOURS, invitedBy: me.name }));
   // The link is shown only when the email could not go out, so the inviter can pass it on by hand.
   if (emailed) return { ok: `Invite emailed to ${email}. The link works once and expires in ${INVITE_HOURS} hours.` };
-  return { ok: `Invite created for ${email}, but the email could not be sent. Send them this link. It works once and expires in ${INVITE_HOURS} hours.`, link };
+  const why = mailConfigured() ? "the mail service refused it, see the server log" : "RESEND_API_KEY is not set for this app";
+  return { ok: `Invite created for ${email}, but the email was not sent (${why}). Send them this link. It works once and expires in ${INVITE_HOURS} hours.`, link };
+}
+
+export async function resendInviteAction(_: TeamState, form: FormData): Promise<TeamState> {
+  const me = await requirePermission("team.manage");
+  const { ip } = await requestMeta();
+  if (!(await stepUp(me.adminId, form))) {
+    await audit({ action: "stepup.failed", actorId: me.adminId, ip, diff: { for: "invite_resend" } });
+    return { error: "The authenticator code is not valid." };
+  }
+  const [invite] = await q<{ email: string; role: string }>(
+    "select email, role::text from admin_invites where id = $1 and used_at is null",
+    [String(form.get("id") ?? "")],
+  );
+  if (!invite) return { error: "That invite was already used or no longer exists." };
+  const [existing] = await q("select 1 from admin_users where email = $1", [invite.email]);
+  if (existing) return { error: "That person already has an account." };
+  return deliverInvite(me, invite.email, invite.role, ip, "admin.invite_resent");
 }
 
 export async function setActiveAction(_: TeamState, form: FormData): Promise<TeamState> {

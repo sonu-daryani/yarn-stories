@@ -7,6 +7,8 @@ const esc = (s: string) =>
 
 const FROM = () => process.env.MAIL_FROM || "KS Yarn Tales <admin@ksyarntales.com>";
 
+export const mailConfigured = () => Boolean(process.env.RESEND_API_KEY);
+
 /** Sends through Resend. Returns false instead of throwing, so a mail problem never blocks the action. */
 export async function sendEmail(message: Message): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;

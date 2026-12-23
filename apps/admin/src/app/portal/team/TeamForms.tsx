@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { inviteAction, setActiveAction, type TeamState } from "@/app/actions/team";
+import { inviteAction, resendInviteAction, setActiveAction, type TeamState } from "@/app/actions/team";
 
 export function InviteForm() {
   const [state, action, pending] = useActionState<TeamState, FormData>(inviteAction, {});
@@ -29,6 +29,19 @@ export function ActiveForm({ id, active }: { id: string; active: boolean }) {
       <button className={`small-button ${active ? "danger" : ""}`} disabled={pending}>{active ? "Disable" : "Enable"}</button>
       {state.error && <span className="muted" role="alert">{state.error}</span>}
       {state.ok && <span className="muted">{state.ok}</span>}
+    </form>
+  );
+}
+
+export function ResendForm({ id }: { id: string }) {
+  const [state, action, pending] = useActionState<TeamState, FormData>(resendInviteAction, {});
+  return (
+    <form action={action} className="row-actions">
+      <input type="hidden" name="id" value={id} />
+      <input className="small-button" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="Code" aria-label="Authenticator code" required />
+      <button className="small-button" disabled={pending}>{pending ? "…" : "Resend"}</button>
+      {state.error && <span className="muted" role="alert">{state.error}</span>}
+      {state.ok && <span className="muted">{state.ok}{state.link && <span className="invite-link">{state.link}</span>}</span>}
     </form>
   );
 }
